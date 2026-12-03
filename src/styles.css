@@ -20,7 +20,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; }
+body { margin: 0; overflow-x: clip; }
 button, input { font: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: wait; opacity: .64; }
@@ -50,15 +50,19 @@ main { padding-bottom: 2rem; }
 }
 .primary { background: var(--blue); color: #fff; }
 .primary:hover:not(:disabled) { background: #27208f; }
+.primary, .secondary, .role-details-button { transition: transform .16s ease-out; }
+.primary:active:not(:disabled), .secondary:active:not(:disabled), .role-details-button:active { transform: scale(.96); }
 .secondary { background: #fff; border-color: var(--line); color: var(--blue); }
 .quiet { background: transparent; color: var(--blue); padding-inline: .5rem; }
 .secondary:hover:not(:disabled), .quiet:hover:not(:disabled) { background: var(--pale-blue); }
 
 .progress { margin: 1.45rem 0 2rem; }
 .progress ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; padding: 0; margin: 0; list-style: none; }
-.progress li { border-top: 2px solid var(--line); padding-top: .45rem; color: var(--muted); font-size: .875rem; font-weight: 620; }
+.progress li { position: relative; border-top: 2px solid var(--line); padding-top: .45rem; color: var(--muted); font-size: .875rem; font-weight: 620; }
 .progress li[data-complete] { border-color: var(--blue); }
-.progress li[aria-current] { border-color: var(--red); color: var(--blue); font-weight: 750; }
+.progress li[aria-current] { color: var(--blue); font-weight: 750; }
+.progress li[aria-current]::before { content: ""; position: absolute; inset: -2px 0 auto; height: 2px; background: var(--red); transform-origin: left; animation: draw-step .35s ease-out both; }
+@keyframes draw-step { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .panel-header p { margin-top: .75rem; line-height: 1.45; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.6rem; }
 .field { display: grid; gap: .38rem; font-weight: 670; }
@@ -66,6 +70,8 @@ main { padding-bottom: 2rem; }
 .field input { width: 100%; min-height: 3rem; padding: .65rem .75rem; border: 1px solid #b9bacb; border-radius: .4rem; background: #fff; color: var(--ink); font-weight: 450; }
 .field input::placeholder { color: var(--muted); opacity: 1; }
 .actions { display: flex; justify-content: space-between; gap: .75rem; margin-top: 1.6rem; }
+.sign-up-actions { display: grid; justify-items: start; gap: .85rem; margin-top: 1.6rem; }
+.sign-up-button { width: 100%; min-height: clamp(5rem, 12vw, 6.25rem); font-size: clamp(1.65rem, 5vw, 2.45rem); font-weight: 800; letter-spacing: .08em; }
 fieldset { padding: 0; border: 0; min-width: 0; margin: 1.6rem 0 0; }
 .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
 .team-option { display: flex; min-height: 4.35rem; align-items: center; gap: .75rem; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: .45rem; cursor: pointer; }
@@ -76,6 +82,55 @@ fieldset { padding: 0; border: 0; min-width: 0; margin: 1.6rem 0 0; }
 .team-name, .team-leads { display: block; }
 .team-name { font-weight: 720; line-height: 1.15; margin-bottom: .25rem; }
 .team-leads { color: var(--muted); font-size: .875rem; }
+.team-option input:checked { animation: selection-pop .26s ease-out; }
+@keyframes selection-pop { 45% { transform: scale(1.22); } }
+
+.role-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+}
+.role-choice:has(input:checked) { border-color: var(--blue); background: var(--pale-blue); box-shadow: inset 0 0 0 1px var(--blue); }
+.role-choice .team-option { min-height: 4.15rem; height: 100%; border: 0; border-radius: .4rem 0 0 .4rem; }
+.role-choice .team-option:has(input:checked) { box-shadow: none; }
+.role-choice .team-name { margin: 0; }
+.role-details-button {
+  min-height: 2.75rem;
+  margin-inline: .25rem .65rem;
+  padding: .45rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: #fff;
+  color: var(--blue);
+  font-size: .875rem;
+  font-weight: 700;
+}
+.role-details-button:hover { border-color: var(--blue); }
+.role-details {
+  width: min(100% - 2rem, 32rem);
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--red);
+  border-radius: .65rem;
+  background: #fff;
+  color: var(--ink);
+}
+.role-details[open] { animation: raise-details .36s cubic-bezier(.23, .8, .28, 1) both; }
+.role-details::backdrop { background: rgb(23 22 50 / .45); }
+.role-details h2 { margin: 0; color: var(--blue); font-size: clamp(1.4rem, 4vw, 1.85rem); line-height: 1.15; }
+.role-details ul { margin: 1rem 0 1.4rem; padding-inline-start: 1.2rem; line-height: 1.55; }
+.role-details li + li { margin-top: .45rem; }
+.role-details li::marker { color: var(--red); }
+.role-details form { display: flex; justify-content: flex-end; }
+@keyframes raise-details {
+  from { transform: translateY(3rem) scale(.98); }
+  to { transform: none; }
+}
+
 .leader-grid { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.3rem 0; }
 .leader { min-width: min(11rem, 100%); display: flex; align-items: center; gap: .75rem; padding: .6rem .9rem .6rem .6rem; border: 1px solid var(--line); border-radius: .45rem; }
 .leader-avatar { width: 5rem; height: 5rem; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: .35rem; background: var(--pale-blue); color: var(--blue); font-size: 1.45rem; font-weight: 720; }
@@ -85,11 +140,38 @@ fieldset { padding: 0; border: 0; min-width: 0; margin: 1.6rem 0 0; }
 
 .thanks { display: grid; align-content: center; justify-items: center; gap: 1.25rem; min-height: 62svh; text-align: center; }
 .thanks h1 { max-width: 19ch; }
+.confirmation-mark {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+  background: var(--pale-blue);
+  color: var(--blue);
+}
+.confirmation-mark span { width: 1.55rem; height: .85rem; border: solid currentColor; border-width: 0 0 3px 3px; transform: translateY(-.13rem) rotate(-45deg); }
 .reset-progress { width: min(10rem, 100%); height: 2px; background: var(--line); overflow: hidden; }
 .reset-progress span { display: block; width: 100%; height: 100%; background: var(--red); transform-origin: left; }
-.screen.enter { animation: appear .24s ease-out both; }
+.screen.enter { --travel: min(10vw, 5rem); animation: slide-screen .43s cubic-bezier(.22, .8, .27, 1) both; }
+.screen.enter-back { --travel: max(-10vw, -5rem); }
+.thanks.enter .confirmation-mark { animation: confirmation-pop .48s .13s both; }
+.thanks.enter .confirmation-mark span { animation: draw-check .32s .32s ease-out both; }
 .thanks.enter .reset-progress span { animation: countdown 3s linear both; }
-@keyframes appear { from { opacity: .3; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes slide-screen {
+  from { transform: translateX(var(--travel)) scale(.985); }
+  70% { transform: translateX(calc(var(--travel) * -.05)); }
+  to { transform: none; }
+}
+@keyframes confirmation-pop {
+  0% { transform: scale(.55); }
+  58% { transform: scale(1.13); }
+  100% { transform: none; }
+}
+@keyframes draw-check {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
 @keyframes countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -99,5 +181,9 @@ fieldset { padding: 0; border: 0; min-width: 0; margin: 1.6rem 0 0; }
   .leader { flex: 1 1 12rem; min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .screen.enter, .thanks.enter .reset-progress span { animation: none; }
+  .screen.enter, .role-details[open], .progress li[aria-current]::before,
+  .team-option input:checked, .thanks.enter .confirmation-mark,
+  .thanks.enter .confirmation-mark span, .thanks.enter .reset-progress span { animation: none; }
+  .primary, .secondary, .role-details-button { transition: none; }
+  .primary:active:not(:disabled), .secondary:active:not(:disabled), .role-details-button:active { transform: none; }
 }

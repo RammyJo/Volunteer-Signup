@@ -12,6 +12,61 @@ export const leaders = {
 
 const pendingRole = "To be confirmed";
 
+const multimediaRoleDetails = {
+  Camera: [
+    "Film worship and the sermon.",
+    "Cover hosting, announcements, tithes, and the Lord’s Supper.",
+  ],
+  Soundman: [
+    "Mix in-room sound for worship.",
+    "Keep microphones and audio levels clear through the service elements and sermon.",
+  ],
+  "Stage Crew": [
+    "Set the stage table, organize cables, and hand out microphones.",
+    "Keep the stage clean and orderly during the service.",
+  ],
+  "ProPresenter Operator": [
+    "Run Sunday slides for worship, service elements, and the sermon.",
+    "Run slides for Praise and Prayer, Life Class, Youth Night, and Soaking.",
+    "Prepare slides on Saturday night for Sunday, Sunday afternoon for Praise and Prayer, and Friday for Youth Night.",
+  ],
+  "Teleprompter Operator": [
+    "Run the teleprompter on Sundays and at Praise and Prayer and Youth Night.",
+    "Cue worship, hosting, tithes, the Lord’s Supper, and the sermon.",
+  ],
+  Spotlight: [
+    "Operate the spotlight for worship, hosting, tithes, the Lord’s Supper, and the sermon.",
+  ],
+  "House Lights": [
+    "Set and adjust the room lighting for each part of the service.",
+  ],
+  "Online Audio Mixing": [
+    "Mix and monitor the audio for the online stream.",
+  ],
+  "Setup and Pack-up": [
+    "On Sundays, set up YouTube, the kiosk, café TV, respite media audio and video, and ambient music.",
+    "For Praise and Prayer, set up and pack the audio, LED, cables, and teleprompter.",
+    "For Water Baptism, set up and pack the audio and LED equipment.",
+    "For Life Class, set up audio and video.",
+  ],
+  "Video Editor": [
+    "Edit sermon jams and video ads.",
+    "Create highlights for Water Baptism, Friendster Night, Encounter, Pastor’s Spices, and other events.",
+  ],
+  "ATEM Operator": [
+    "Switch camera feeds from First 5 through worship, announcements, service elements, and the sermon.",
+  ],
+  "Documentation Team": [
+    "Document Sunday services, Water Baptism, and Friendster events.",
+  ],
+  "PTZ Camera Operator": [
+    "Use the pan, tilt, and zoom controls to frame shots during the service.",
+  ],
+  "Social Media Content Creator": [
+    "Create posts and short clips for the church’s social channels.",
+  ],
+};
+
 export const teams = [
   {
     id: "worship", name: "Worship / Music", leaders: ["imee", "kryssel"],
@@ -23,7 +78,7 @@ export const teams = [
   },
   {
     id: "multimedia", name: "Multimedia", leaders: ["rizze"],
-    roles: [pendingRole],
+    roles: Object.keys(multimediaRoleDetails), roleDetails: multimediaRoleDetails,
   },
   {
     id: "program", name: "Program", leaders: ["reynald"],
