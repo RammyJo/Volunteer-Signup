@@ -69,7 +69,7 @@ function leaderCard(key) {
   avatar.setAttribute("aria-hidden", "true");
   avatar.textContent = profile.initials;
   if (profile.photo) {
-    const img = new Image(72, 72);
+    const img = new Image(80, 80);
     img.alt = "";
     img.addEventListener("load", () => avatar.replaceChildren(img), { once: true });
     img.src = profile.photo;
