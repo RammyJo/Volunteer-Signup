@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { readFile, mkdir } from "node:fs/promises";
+import { readFile, mkdir, readdir } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
@@ -9,7 +9,22 @@ const source = new URL("../src/", import.meta.url);
 const state = new URL("../.local/", import.meta.url);
 await mkdir(state, { recursive: true });
 const local = new DatabaseSync(fileURLToPath(new URL("preview.sqlite", state)));
-local.exec(await readFile(new URL("../migrations/0001_signups.sql", import.meta.url), "utf8"));
+const migrations = new URL("../migrations/", import.meta.url);
+local.exec("CREATE TABLE IF NOT EXISTS preview_migrations (file TEXT PRIMARY KEY) STRICT");
+const applied = new Set(local.prepare("SELECT file FROM preview_migrations").all().map(({ file }) => file));
+const pending = (await readdir(migrations)).sort().filter((file) => file.endsWith(".sql") && !applied.has(file));
+for (const file of pending) {
+  const sql = await readFile(new URL(file, migrations), "utf8");
+  local.exec("BEGIN");
+  try {
+    local.exec(sql);
+    local.prepare("INSERT INTO preview_migrations VALUES (?)").run(file);
+    local.exec("COMMIT");
+  } catch (error) {
+    local.exec("ROLLBACK");
+    throw error;
+  }
+}
 
 const types = {
   html: "text/html; charset=utf-8",

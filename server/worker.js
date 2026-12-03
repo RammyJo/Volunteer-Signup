@@ -1,7 +1,7 @@
 import { teams } from "../src/teams.js";
 import { validateDetails } from "../src/validation.js";
 
-const teamIds = new Set(teams.map(({ id }) => id));
+const rolesByTeam = new Map(teams.map(({ id, roles }) => [id, roles]));
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const maxBodyBytes = 4096;
 
@@ -56,17 +56,18 @@ async function submit(request, env, url) {
     return json({ error: "Invalid sign-up" }, 400);
   }
   const { details, errors } = validateDetails(application);
-  const { id, team } = application;
-  if (Object.keys(errors).length || typeof id !== "string" || !uuid.test(id) || !teamIds.has(team)) {
+  const { id, team, subRole } = application;
+  if (Object.keys(errors).length || typeof id !== "string" || !uuid.test(id) ||
+      !rolesByTeam.get(team)?.includes(subRole)) {
     return json({ error: "Invalid sign-up" }, 400);
   }
 
-  const values = [id, details.fullName, details.age, details.cellGroupLeader, details.phone, details.facebook, team];
+  const values = [id, details.fullName, details.age, details.cellGroupLeader, details.phone, details.facebook, team, subRole];
   try {
     // An identical retry returns the original ID. An altered request cannot replace its details.
     const stored = await env.DB.prepare(
-      `INSERT INTO signups (id, full_name, age, cell_group_leader, phone, facebook, team)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+      `INSERT INTO signups (id, full_name, age, cell_group_leader, phone, facebook, team, sub_role)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
        ON CONFLICT (id) DO UPDATE SET id = excluded.id
        WHERE signups.full_name = excluded.full_name
          AND signups.age = excluded.age
@@ -74,6 +75,7 @@ async function submit(request, env, url) {
          AND signups.phone = excluded.phone
          AND signups.facebook = excluded.facebook
          AND signups.team = excluded.team
+         AND signups.sub_role = excluded.sub_role
        RETURNING id`,
     ).bind(...values).first();
     if (!stored) return json({ error: "Sign-up ID already in use" }, 409);
@@ -136,7 +138,7 @@ async function sheetSignups(request, env, url) {
   try {
     const { results: rows } = await env.DB.prepare(
       `SELECT q.sequence, s.id, s.team, s.created_at, s.full_name, s.age,
-              s.cell_group_leader, s.phone, s.facebook
+              s.cell_group_leader, s.phone, s.facebook, s.sub_role
        FROM signup_sheet_queue AS q
        JOIN signups AS s ON s.id = q.signup_id
        WHERE q.sequence > ?1

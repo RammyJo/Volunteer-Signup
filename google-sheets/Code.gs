@@ -12,7 +12,7 @@ const MINISTRIES = {
 };
 const HEADERS = [
   "Submitted (Manila time)", "Full name", "Age", "Cell group leader",
-  "Mobile number", "Facebook account", "Application ID",
+  "Mobile number", "Facebook account", "Sub-role", "Application ID",
 ];
 const TOKEN_PROPERTY = "VOLUNTEER_EXPORT_TOKEN";
 const CURSOR_PROPERTY = "VOLUNTEER_EXPORT_CURSOR";
@@ -26,21 +26,26 @@ function prepareVolunteerSheet() {
       const headers = sheet.getRange(1, 1, 1, HEADERS.length).getDisplayValues()[0];
       const oldLayout = headers[0] === "Ministry" && headers[1] === "Sign-ups" &&
         headers.slice(2).every((value) => value === "");
-      if (!oldLayout && headers.join() !== HEADERS.join() && sheet.getLastRow() > 0) {
+      const previousRoster = headers.slice(0, 6).join() === HEADERS.slice(0, 6).join() &&
+        ((headers[6] === "Application ID" && headers[7] === "") ||
+         (headers[6] === "" && headers[7] === "Application ID"));
+      if (!oldLayout && !previousRoster && headers.join() !== HEADERS.join() && sheet.getLastRow() > 0) {
         throw Error("Unexpected headers in ministry tab: " + name);
       }
-      return { sheet, oldLayout };
+      return { sheet, oldLayout, previousRoster };
     });
 
-    for (const { sheet, oldLayout } of ministries) {
+    for (const { sheet, oldLayout, previousRoster } of ministries) {
       if (oldLayout && sheet.getRange("B2").getFormula().includes("Overview!")) {
         sheet.getRange("A2:B2").clearContent();
       }
+      if (previousRoster) ensureRoleColumn_(sheet);
       sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS])
         .setFontWeight("bold").setFontColor("#100775").setBackground("#f3f2fb");
-      [180, 200, 65, 200, 155, 245].forEach((width, index) => sheet.setColumnWidth(index + 1, width));
+      [180, 200, 65, 200, 155, 245, 180].forEach((width, index) => sheet.setColumnWidth(index + 1, width));
       sheet.setFrozenRows(1);
-      sheet.hideColumns(7);
+      sheet.showColumns(7);
+      sheet.hideColumns(8);
     }
 
     const props = PropertiesService.getScriptProperties();
@@ -60,8 +65,9 @@ function startVolunteerSync() {
   withVolunteerLock_(() => {
     const book = SpreadsheetApp.getActiveSpreadsheet();
     const overview = book.getSheetByName("Overview");
-    const formulas = Object.values(MINISTRIES)
-      .map((tab) => ["=COUNTA('" + tab + "'!G2:G)"]);
+    const tabs = Object.values(MINISTRIES);
+    for (const tab of tabs) ensureRoleColumn_(book.getSheetByName(tab));
+    const formulas = tabs.map((tab) => ["=COUNTA('" + tab + "'!H2:H)"]);
     formulas.push(["=SUM(B2:B9)"]);
     overview.getRange("B2:B10").setFormulas(formulas);
     const oldImport = overview.getRange("D1");
@@ -107,23 +113,34 @@ function syncVolunteerSignups() {
   });
 }
 
+function ensureRoleColumn_(sheet) {
+  if (!sheet) throw Error("A ministry tab is missing.");
+  const [role, id] = sheet.getRange("G1:H1").getDisplayValues()[0];
+  if (role === "Sub-role" && id === "Application ID") return;
+  if (role === "Application ID" && id === "") sheet.insertColumnBefore(7);
+  else if (role !== "" || id !== "Application ID") throw Error("Unexpected headers in " + sheet.getName());
+  sheet.setColumnWidth(7, 180);
+  sheet.showColumns(7);
+  sheet.hideColumns(8);
+  sheet.getRange("G1").setValue("Sub-role")
+    .setFontWeight("bold").setFontColor("#100775").setBackground("#f3f2fb");
+}
+
 function appendNewApplications_(sheet, applications) {
-  if (!sheet || sheet.getRange("G1").getDisplayValue() !== "Application ID") {
-    throw Error("A ministry tab is missing or its header changed.");
-  }
+  ensureRoleColumn_(sheet);
   const last = sheet.getLastRow();
-  const existing = new Set(last > 1 ? sheet.getRange(2, 7, last - 1, 1).getDisplayValues().flat() : []);
+  const existing = new Set(last > 1 ? sheet.getRange(2, 8, last - 1, 1).getDisplayValues().flat() : []);
   const values = applications.filter((row) => !existing.has(row.id)).map((row) => [
     Utilities.formatDate(new Date(row.created_at), "Asia/Manila", "yyyy-MM-dd HH:mm:ss"),
     sheetText_(row.full_name), row.age, sheetText_(row.cell_group_leader),
-    sheetText_(row.phone), sheetText_(row.facebook), row.id,
+    sheetText_(row.phone), sheetText_(row.facebook), sheetText_(row.sub_role ?? ""), row.id,
   ]);
   if (!values.length) return;
 
   const missingRows = last + values.length - sheet.getMaxRows();
   if (missingRows > 0) sheet.insertRowsAfter(sheet.getMaxRows(), missingRows);
   sheet.getRange(last + 1, 1, values.length, 2).setNumberFormat("@");
-  sheet.getRange(last + 1, 4, values.length, 4).setNumberFormat("@");
+  sheet.getRange(last + 1, 4, values.length, 5).setNumberFormat("@");
   sheet.getRange(last + 1, 1, values.length, HEADERS.length).setValues(values);
 }
 
