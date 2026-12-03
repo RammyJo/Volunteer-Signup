@@ -11,12 +11,12 @@ export const leaders = {
 };
 
 export const teams = [
-  { id: "worship", name: "Worship / Music", leaders: ["imee", "kryssel"], icon: "music" },
-  { id: "facilities", name: "Facilities", leaders: ["mark"], icon: "home" },
-  { id: "multimedia", name: "Multimedia", leaders: ["rizze"], icon: "video" },
-  { id: "program", name: "Program", leaders: ["reynald"], icon: "calendar" },
-  { id: "food-beverage", name: "Food and Beverage", leaders: ["kristine"], icon: "cup" },
-  { id: "kids", name: "Kids", leaders: ["kristine"], icon: "sun" },
-  { id: "gr", name: "GR", leaders: ["rjay"], icon: "hands" },
-  { id: "youth", name: "Youth", leaders: ["jm", "darling"], icon: "bolt" },
+  { id: "worship", name: "Worship / Music", leaders: ["imee", "kryssel"] },
+  { id: "facilities", name: "Facilities", leaders: ["mark"] },
+  { id: "multimedia", name: "Multimedia", leaders: ["rizze"] },
+  { id: "program", name: "Program", leaders: ["reynald"] },
+  { id: "food-beverage", name: "Food and Beverage", leaders: ["kristine"] },
+  { id: "kids", name: "Kids", leaders: ["kristine"] },
+  { id: "gr", name: "GR", leaders: ["rjay"] },
+  { id: "youth", name: "Youth", leaders: ["jm", "darling"] },
 ];

@@ -84,6 +84,38 @@ async function submit(request, env, url) {
   }
 }
 
+async function ministryCounts(request, env, url) {
+  if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, { Allow: "GET" });
+
+  const key = url.searchParams.get("key");
+  if (!env.MINISTRY_COUNTS_KEY || !key || !/^[0-9a-f]{48}$/.test(key)) {
+    return json({ error: "Not found" }, 404);
+  }
+  const encoder = new TextEncoder();
+  const [provided, expected] = await Promise.all([key, env.MINISTRY_COUNTS_KEY]
+    .map((value) => crypto.subtle.digest("SHA-256", encoder.encode(value))));
+  if (!crypto.subtle.timingSafeEqual(provided, expected)) return json({ error: "Not found" }, 404);
+
+  try {
+    const { results } = await env.DB.prepare("SELECT team, COUNT(*) AS total FROM signups GROUP BY team").all();
+    const totals = new Map(results.map(({ team, total }) => [team, total]));
+    const rows = ["Ministry,Sign-ups", ...teams.map(({ id, name }) => {
+      return `"${name.replaceAll('"', '""')}",${totals.get(id) ?? 0}`;
+    })];
+    return new Response(rows.join("\r\n") + "\r\n", {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
+    });
+  } catch {
+    console.error(JSON.stringify({ event: "ministry_counts_failed" }));
+    return json({ error: "Unable to load ministry counts" }, 503);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -91,6 +123,7 @@ export default {
       if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, { Allow: "POST" });
       return submit(request, env, url);
     }
+    if (url.pathname === "/api/ministry-counts") return ministryCounts(request, env, url);
     if (url.pathname === "/api" || url.pathname.startsWith("/api/") || url.pathname.startsWith("/_worker")) {
       return json({ error: "Not found" }, 404);
     }

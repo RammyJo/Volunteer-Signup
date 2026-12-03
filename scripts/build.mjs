@@ -1,7 +1,8 @@
-import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 
 const path = (file) => new URL(file, import.meta.url);
 const output = path("../dist/");
+await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 for (const file of await readdir(path("../src/"))) {
   await cp(path(`../src/${file}`), new URL(file, output), { recursive: true });
