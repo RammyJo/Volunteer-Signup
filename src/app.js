@@ -1,17 +1,6 @@
 import { leaders, teams } from "./teams.js";
 import { validateDetails } from "./validation.js";
 
-const icons = {
-  music: '<path d="M9 18V5l12-2v13M9 18c0 1.7-1.8 3-4 3s-4-1.3-4-3 1.8-3 4-3 4 1.3 4 3Zm12-2c0 1.7-1.8 3-4 3s-4-1.3-4-3 1.8-3 4-3 4 1.3 4 3Z"/>',
-  home: '<path d="m3 10 9-7 9 7v10H3Zm6 10v-6h6v6"/>',
-  video: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/>',
-  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/>',
-  cup: '<path d="M5 9h12v4a6 6 0 0 1-12 0Zm12 1h2a2 2 0 0 1 0 4h-2M4 21h15M9 3v3m4-3v3"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
-  hands: '<path d="M12 20s-8-4.7-8-10a4.3 4.3 0 0 1 8-2.2 4.3 4.3 0 0 1 8 2.2c0 5.3-8 10-8 10Z"/>',
-  bolt: '<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>',
-};
-
 const byId = (id) => document.getElementById(id);
 const screenIds = ["welcome", "details", "team", "contact", "thanks"];
 const steps = [...document.querySelectorAll("[data-step]")];
@@ -39,6 +28,7 @@ function showScreen(name) {
     else step.removeAttribute("aria-current");
   });
   restart.hidden = activeStep === -1;
+  byId("masthead").hidden = name === "welcome";
   current = name;
   next.classList.add("enter");
   next.querySelector("h1").focus({ preventScroll: true });
@@ -62,8 +52,7 @@ function resetKiosk() {
 function teamOption(team) {
   const label = document.createElement("label");
   label.className = "team-option";
-  label.innerHTML = `<span class="team-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${icons[team.icon]}</svg></span>
-    <span><strong class="team-name"></strong><span class="team-leads"></span></span>
+  label.innerHTML = `<span><strong class="team-name"></strong><span class="team-leads"></span></span>
     <input type="radio" name="team" required>`;
   label.querySelector(".team-name").textContent = team.name;
   label.querySelector(".team-leads").textContent = team.leaders.map((key) => leaders[key].name).join(" & ");

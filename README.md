@@ -1,4 +1,4 @@
-# Serve Together
+# Champions Community Volunteer Sign-Up
 
 A shared tablet and laptop kiosk for church volunteer sign-ups. Attenders enter their full name, age, cell group leader, mobile number, and Facebook account, then choose one of eight serve teams. The kiosk shows the team leads and the follow-up options. Once Cloudflare D1 saves the application, the kiosk clears the form, shows a thank-you screen, and returns to the welcome screen after three seconds.
 
@@ -22,8 +22,10 @@ Open http://127.0.0.1:8788. The preview uses a local SQLite database at `.local/
 
 Authorized church staff can use the Cloudflare dashboard. Open **Workers & Pages → D1 → church-volunteer-signup → Studio → signups**. Each row includes the team and submission time, along with the five form fields. The public kiosk only accepts sign-ups. Staff follow up by phone or Facebook.
 
+The Google Sheets overview can import ministry totals in CSV format from the kiosk’s count endpoint. Set the production Pages secret `MINISTRY_COUNTS_KEY` to a random 48-character lowercase hexadecimal value and use it as the `key` query parameter for `/api/ministry-counts`. Keep the count URL out of version control. The feed returns ministry names and counts. Keep individual volunteer records in private storage while the spreadsheet grants link access.
+
 ## Add team-lead photos
 
 Save each lead’s approved photo as a WebP or JPEG under `src/assets/leaders/`. Set that person’s `photo` path in [src/teams.js](src/teams.js), for example `photo: "/assets/leaders/imee.webp"`, then rebuild and redeploy. The kiosk displays initials when no photo is configured or it fails to load.
 
-The welcome cover is an illustrative, AI-generated photo of volunteers preparing refreshments.
+The kiosk uses the supplied Champions Community logo.
