@@ -1,0 +1,29 @@
+# Serve Together
+
+A shared tablet and laptop kiosk for church volunteer sign-ups. Attenders enter their full name, age, cell group leader, mobile number, and Facebook account, then choose one of eight serve teams. The kiosk shows the team leads and the follow-up options. Once Cloudflare D1 saves the application, the kiosk clears the form, shows a thank-you screen, and returns to the welcome screen after three seconds.
+
+## Run locally
+
+Use Node.js 24 or later. There are no package dependencies.
+
+```sh
+node scripts/preview.mjs
+```
+
+Open http://127.0.0.1:8788. The preview uses a local SQLite database at `.local/preview.sqlite`. Enter sample details only.
+
+## Deploy to Cloudflare Pages
+
+1. Create a Cloudflare D1 database and apply [the initial schema](migrations/0001_signups.sql) in the D1 SQL console.
+2. Create a Cloudflare Pages project with `main` as its production branch. In the production settings, add the D1 binding `DB` and select the sign-up database. Use a separate database for any preview branch where you enable submissions.
+3. Run `node scripts/build.mjs`. Deploy the resulting `dist` directory with Cloudflare Pages. It includes the `_worker.js` runtime module for the submission endpoint. For Git-integrated deployments, set the build command to `node scripts/build.mjs` and the output directory to `dist`.
+
+## Review applications
+
+Authorized church staff can use the Cloudflare dashboard. Open **Workers & Pages → D1 → church-volunteer-signup → Studio → signups**. Each row includes the team and submission time, along with the five form fields. The public kiosk only accepts sign-ups. Staff follow up by phone or Facebook.
+
+## Add team-lead photos
+
+Save each lead’s approved photo as a WebP or JPEG under `src/assets/leaders/`. Set that person’s `photo` path in [src/teams.js](src/teams.js), for example `photo: "/assets/leaders/imee.webp"`, then rebuild and redeploy. The kiosk displays initials when no photo is configured or it fails to load.
+
+The welcome cover is an illustrative, AI-generated photo of volunteers preparing refreshments.
