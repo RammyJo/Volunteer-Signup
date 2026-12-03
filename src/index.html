@@ -106,16 +106,25 @@
           <div class="leader-grid" id="leader-grid"></div>
           <p class="follow-up">Or we’ll contact you by phone or Facebook to confirm.</p>
           <p id="save-error" class="error" role="alert" hidden></p>
-          <div class="actions">
+          <div class="sign-up-actions">
+            <button class="primary sign-up-button" id="submit" type="button">SIGN UP</button>
             <button class="secondary" id="contact-back" type="button" data-back="role">Back</button>
-            <button class="primary" id="submit" type="button">Submit my sign-up</button>
           </div>
         </section>
 
         <section id="thanks" class="screen work-panel thanks" aria-labelledby="thanks-title" hidden>
+          <div class="confirmation-mark" aria-hidden="true"><span></span></div>
           <h1 id="thanks-title" tabindex="-1">Thank you for your heart to serve the Kingdom of God.</h1>
           <div class="reset-progress" aria-hidden="true"><span></span></div>
         </section>
+
+        <dialog class="role-details" id="role-details" aria-labelledby="role-details-title">
+          <h2 id="role-details-title"></h2>
+          <ul id="role-details-list"></ul>
+          <form method="dialog">
+            <button class="secondary" autofocus>Close</button>
+          </form>
+        </dialog>
       </main>
 
     </div>

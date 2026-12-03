@@ -8,6 +8,7 @@ const detailsForm = byId("details-form");
 const teamForm = byId("team-form");
 const roleForm = byId("role-form");
 const submitButton = byId("submit");
+const roleDetails = byId("role-details");
 const saveError = byId("save-error");
 const restart = byId("restart");
 let current = "welcome";
@@ -19,6 +20,8 @@ let resetTimer;
 
 function showScreen(name) {
   const next = byId(name);
+  const forward = current === "thanks" || screenIds.indexOf(name) >= screenIds.indexOf(current);
+  next.classList.toggle("enter-back", !forward);
   byId(current).classList.remove("enter");
   for (const screenId of screenIds) byId(screenId).hidden = screenId !== name;
 
@@ -39,6 +42,7 @@ function showScreen(name) {
 
 function resetKiosk() {
   clearTimeout(resetTimer);
+  if (roleDetails.open) roleDetails.close();
   detailsForm.reset();
   teamForm.reset();
   byId("role-grid").replaceChildren();
@@ -68,6 +72,32 @@ function choiceOption(name, value, title, description) {
   input.name = name;
   input.value = value;
   return label;
+}
+
+function roleOption(team, role) {
+  const choice = choiceOption("subRole", role, role);
+  const notes = team.roleDetails?.[role];
+  if (!notes) return choice;
+
+  const card = document.createElement("div");
+  card.className = "role-choice";
+  const detailsButton = document.createElement("button");
+  detailsButton.className = "role-details-button";
+  detailsButton.type = "button";
+  detailsButton.textContent = "Details";
+  detailsButton.setAttribute("aria-label", `Details for ${role}`);
+  detailsButton.setAttribute("aria-haspopup", "dialog");
+  detailsButton.addEventListener("click", () => {
+    byId("role-details-title").textContent = role;
+    byId("role-details-list").replaceChildren(...notes.map((note) => {
+      const item = document.createElement("li");
+      item.textContent = note;
+      return item;
+    }));
+    roleDetails.showModal();
+  });
+  card.append(choice, detailsButton);
+  return card;
 }
 
 function leaderCard(key) {
@@ -123,9 +153,7 @@ teamForm.addEventListener("submit", (event) => {
     selectedTeam = team;
     selectedRole = undefined;
     byId("role-ministry").textContent = team.name;
-    byId("role-grid").replaceChildren(...team.roles.map((role) =>
-      choiceOption("subRole", role, role),
-    ));
+    byId("role-grid").replaceChildren(...team.roles.map((role) => roleOption(team, role)));
   }
   showScreen("role");
 });
@@ -178,7 +206,7 @@ submitButton.addEventListener("click", async () => {
   } finally {
     isSaving = false;
     submitButton.disabled = byId("contact-back").disabled = restart.disabled = false;
-    submitButton.textContent = "Submit my sign-up";
+    submitButton.textContent = "SIGN UP";
   }
 });
 
