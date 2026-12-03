@@ -24,6 +24,8 @@ Authorized church staff can use the Cloudflare dashboard. Open **Workers & Pages
 
 The Google Sheets overview can import ministry totals in CSV format from the kiosk’s count endpoint. Set the production Pages secret `MINISTRY_COUNTS_KEY` to a random 48-character lowercase hexadecimal value and use it as the `key` query parameter for `/api/ministry-counts`. Keep the count URL out of version control. The feed returns ministry names and counts. Keep individual volunteer records in private storage while the spreadsheet grants link access.
 
+For individual rows, keep the Google Sheet restricted and apply [the Sheets export migration](migrations/0002_sheet_export.sql) to the production database. The bound [Apps Script](google-sheets/Code.gs) prepares the ministry tabs and generates an export token in its own Script Properties. Run `prepareVolunteerSheet`, use the printed SHA-256 fingerprint as the production Pages secret `SHEETS_EXPORT_KEY_SHA256`, and redeploy the kiosk. Run `startVolunteerSync` as the spreadsheet owner to backfill applications, switch Overview to count those rows, and install the one-minute sync. Keep access to the workbook and bound script limited to people authorized to review applications.
+
 ## Add team-lead photos
 
 Save each lead’s approved photo as a WebP or JPEG under `src/assets/leaders/`. Set that person’s `photo` path in [src/teams.js](src/teams.js), for example `photo: "/assets/leaders/imee.webp"`, then rebuild and redeploy. The kiosk displays initials when no photo is configured or it fails to load.

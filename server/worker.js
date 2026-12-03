@@ -116,6 +116,40 @@ async function ministryCounts(request, env, url) {
   }
 }
 
+async function sheetSignups(request, env, url) {
+  if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, { Allow: "GET" });
+
+  const fingerprint = env.SHEETS_EXPORT_KEY_SHA256;
+  const token = request.headers.get("Authorization")?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
+  if (!fingerprint || !/^[a-f0-9]{64}$/.test(fingerprint) || !token) {
+    return json({ error: "Not found" }, 404);
+  }
+  const expected = Uint8Array.from(fingerprint.match(/../g), (part) => parseInt(part, 16));
+  const provided = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  if (!crypto.subtle.timingSafeEqual(provided, expected)) return json({ error: "Not found" }, 404);
+
+  const after = url.searchParams.get("after") ?? "0";
+  const cursor = Number(after);
+  if (!/^\d{1,16}$/.test(after) || !Number.isSafeInteger(cursor)) {
+    return json({ error: "Invalid cursor" }, 400);
+  }
+  try {
+    const { results: rows } = await env.DB.prepare(
+      `SELECT q.sequence, s.id, s.team, s.created_at, s.full_name, s.age,
+              s.cell_group_leader, s.phone, s.facebook
+       FROM signup_sheet_queue AS q
+       JOIN signups AS s ON s.id = q.signup_id
+       WHERE q.sequence > ?1
+       ORDER BY q.sequence
+       LIMIT 200`,
+    ).bind(cursor).all();
+    return json({ rows }, 200);
+  } catch {
+    console.error(JSON.stringify({ event: "sheet_export_failed" }));
+    return json({ error: "Unable to read sign-ups" }, 503);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -124,6 +158,7 @@ export default {
       return submit(request, env, url);
     }
     if (url.pathname === "/api/ministry-counts") return ministryCounts(request, env, url);
+    if (url.pathname === "/api/sheet-signups") return sheetSignups(request, env, url);
     if (url.pathname === "/api" || url.pathname.startsWith("/api/") || url.pathname.startsWith("/_worker")) {
       return json({ error: "Not found" }, 404);
     }
