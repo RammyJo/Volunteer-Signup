@@ -2,15 +2,17 @@ import { leaders, teams } from "./teams.js";
 import { validateDetails } from "./validation.js";
 
 const byId = (id) => document.getElementById(id);
-const screenIds = ["welcome", "details", "team", "contact", "thanks"];
+const screenIds = ["welcome", "details", "team", "role", "contact", "thanks"];
 const steps = [...document.querySelectorAll("[data-step]")];
 const detailsForm = byId("details-form");
 const teamForm = byId("team-form");
+const roleForm = byId("role-form");
 const submitButton = byId("submit");
 const saveError = byId("save-error");
 const restart = byId("restart");
 let current = "welcome";
 let selectedTeam;
+let selectedRole;
 let previousApplication;
 let isSaving = false;
 let resetTimer;
@@ -39,24 +41,32 @@ function resetKiosk() {
   clearTimeout(resetTimer);
   detailsForm.reset();
   teamForm.reset();
+  byId("role-grid").replaceChildren();
+  byId("role-ministry").textContent = "";
   for (const input of detailsForm.querySelectorAll("input")) input.setCustomValidity("");
   byId("leader-grid").replaceChildren();
   byId("chosen-team").textContent = "";
+  byId("chosen-role").textContent = "";
   saveError.textContent = "";
   saveError.hidden = true;
   previousApplication = undefined;
   selectedTeam = undefined;
+  selectedRole = undefined;
   showScreen("welcome");
 }
 
-function teamOption(team) {
+function choiceOption(name, value, title, description) {
   const label = document.createElement("label");
   label.className = "team-option";
   label.innerHTML = `<span><strong class="team-name"></strong><span class="team-leads"></span></span>
-    <input type="radio" name="team" required>`;
-  label.querySelector(".team-name").textContent = team.name;
-  label.querySelector(".team-leads").textContent = team.leaders.map((key) => leaders[key].name).join(" & ");
-  label.querySelector("input").value = team.id;
+    <input type="radio" required>`;
+  label.querySelector(".team-name").textContent = title;
+  const hint = label.querySelector(".team-leads");
+  if (description) hint.textContent = description;
+  else hint.remove();
+  const input = label.querySelector("input");
+  input.name = name;
+  input.value = value;
   return label;
 }
 
@@ -80,7 +90,9 @@ function leaderCard(key) {
   return card;
 }
 
-byId("team-grid").append(...teams.map(teamOption));
+byId("team-grid").append(...teams.map(({ id, name, leaders: keys }) =>
+  choiceOption("team", id, name, keys.map((key) => leaders[key].name).join(" & ")),
+));
 byId("preview-banner").hidden = !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 byId("start").addEventListener("click", () => showScreen("details"));
 restart.addEventListener("click", () => {
@@ -105,8 +117,25 @@ detailsForm.addEventListener("submit", (event) => {
 teamForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const teamId = new FormData(teamForm).get("team");
-  selectedTeam = teams.find(({ id }) => id === teamId);
-  if (!selectedTeam) return;
+  const team = teams.find(({ id }) => id === teamId);
+  if (!team) return;
+  if (team !== selectedTeam) {
+    selectedTeam = team;
+    selectedRole = undefined;
+    byId("role-ministry").textContent = team.name;
+    byId("role-grid").replaceChildren(...team.roles.map((role) =>
+      choiceOption("subRole", role, role),
+    ));
+  }
+  showScreen("role");
+});
+
+roleForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const role = new FormData(roleForm).get("subRole");
+  if (!selectedTeam?.roles.includes(role)) return;
+  selectedRole = role;
+  byId("chosen-role").textContent = selectedRole;
   byId("chosen-team").textContent = selectedTeam.name;
   byId("leader-title").textContent = selectedTeam.leaders.length === 1 ? "lead" : "leads";
   byId("leader-grid").replaceChildren(...selectedTeam.leaders.map(leaderCard));
@@ -115,9 +144,9 @@ teamForm.addEventListener("submit", (event) => {
 });
 
 submitButton.addEventListener("click", async () => {
-  if (isSaving || !selectedTeam) return;
+  if (isSaving || !selectedTeam || !selectedRole) return;
   const { details } = validateDetails(Object.fromEntries(new FormData(detailsForm)));
-  const application = { ...details, team: selectedTeam.id };
+  const application = { ...details, team: selectedTeam.id, subRole: selectedRole };
   const fingerprint = JSON.stringify(application);
   if (previousApplication?.fingerprint !== fingerprint) {
     previousApplication = { fingerprint, id: crypto.randomUUID() };
@@ -139,6 +168,7 @@ submitButton.addEventListener("click", async () => {
     if (result.saved !== true) throw new Error("Save not confirmed");
     detailsForm.reset();
     teamForm.reset();
+    roleForm.reset();
     previousApplication = undefined;
     showScreen("thanks");
     resetTimer = setTimeout(resetKiosk, 3000);

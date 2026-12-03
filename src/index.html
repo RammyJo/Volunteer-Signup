@@ -30,6 +30,7 @@
           <ol>
             <li data-step="details">Your details</li>
             <li data-step="team">Ministry</li>
+            <li data-step="role">Sub-role</li>
             <li data-step="contact">Next steps</li>
           </ol>
         </div>
@@ -79,16 +80,34 @@
           </form>
         </section>
 
+        <section id="role" class="screen work-panel" aria-labelledby="role-title" hidden>
+          <div class="panel-header">
+            <h1 id="role-title" tabindex="-1">Choose a sub-role</h1>
+            <p id="role-ministry"></p>
+          </div>
+          <form id="role-form">
+            <fieldset>
+              <legend class="sr-only">Available sub-roles</legend>
+              <div class="team-grid" id="role-grid"></div>
+            </fieldset>
+            <div class="actions">
+              <button class="secondary" type="button" data-back="team">Back</button>
+              <button class="primary" type="submit">Continue</button>
+            </div>
+          </form>
+        </section>
+
         <section id="contact" class="screen work-panel" aria-labelledby="contact-title" hidden>
           <div class="panel-header">
             <h1 id="contact-title" tabindex="-1">Next steps</h1>
+            <p>Selected sub-role <strong id="chosen-role"></strong></p>
             <p>Speak with your <strong id="chosen-team"></strong> <span id="leader-title">lead</span>.</p>
           </div>
           <div class="leader-grid" id="leader-grid"></div>
           <p class="follow-up">Or we’ll contact you by phone or Facebook to confirm.</p>
           <p id="save-error" class="error" role="alert" hidden></p>
           <div class="actions">
-            <button class="secondary" id="contact-back" type="button" data-back="team">Back</button>
+            <button class="secondary" id="contact-back" type="button" data-back="role">Back</button>
             <button class="primary" id="submit" type="button">Submit my sign-up</button>
           </div>
         </section>

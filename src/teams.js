@@ -10,13 +10,39 @@ export const leaders = {
   darling: { name: "Darling Martinez", initials: "DM", photo: "/assets/leaders/darling.webp" },
 };
 
+const pendingRole = "To be confirmed";
+
 export const teams = [
-  { id: "worship", name: "Worship / Music", leaders: ["imee", "kryssel"] },
-  { id: "facilities", name: "Facilities", leaders: ["mark"] },
-  { id: "multimedia", name: "Multimedia", leaders: ["rizze"] },
-  { id: "program", name: "Program", leaders: ["reynald"] },
-  { id: "food-beverage", name: "Food and Beverage", leaders: ["kristine"] },
-  { id: "kids", name: "Kids", leaders: ["kristine"] },
-  { id: "gr", name: "GR", leaders: ["rjay"] },
-  { id: "youth", name: "Youth", leaders: ["jm", "darling"] },
+  {
+    id: "worship", name: "Worship / Music", leaders: ["imee", "kryssel"],
+    roles: ["Bass", "Drums", "Keyboard", "Rhythm", "Lead", "Vocals"],
+  },
+  {
+    id: "facilities", name: "Facilities", leaders: ["mark"],
+    roles: ["CR Maintainers", "Trash Facilitators", "Chair Packers", "Mop Specialist"],
+  },
+  {
+    id: "multimedia", name: "Multimedia", leaders: ["rizze"],
+    roles: [pendingRole],
+  },
+  {
+    id: "program", name: "Program", leaders: ["reynald"],
+    roles: ["Program", pendingRole],
+  },
+  {
+    id: "food-beverage", name: "Food and Beverage", leaders: ["kristine"],
+    roles: ["Cook", "Dishwasher", "Food Prep"],
+  },
+  {
+    id: "kids", name: "Kids", leaders: ["kristine"],
+    roles: ["Teacher", "Assistant Teacher", "Others"],
+  },
+  {
+    id: "gr", name: "GR", leaders: ["rjay"],
+    roles: ["Parking", "Ushering", "Greeters", "Handouts", "Elements"],
+  },
+  {
+    id: "youth", name: "Youth", leaders: ["jm", "darling"],
+    roles: [pendingRole],
+  },
 ];
