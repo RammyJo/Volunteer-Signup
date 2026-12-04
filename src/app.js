@@ -76,8 +76,12 @@ function choiceOption(name, value, title, description) {
 
 function roleOption(team, role) {
   const choice = choiceOption("subRole", role, role);
-  const notes = team.roleDetails?.[role];
-  if (!notes) return choice;
+  const contacts = team.leaders.map((key) => leaders[key].name).join(" or ");
+  const notes = team.roleDetails?.[role] ?? [
+    role === "To be confirmed"
+      ? `Ask ${contacts} about the available roles, duties, and schedule.`
+      : `Ask ${contacts} to confirm the duties and schedule for ${role}.`,
+  ];
 
   const card = document.createElement("div");
   card.className = "role-choice";
