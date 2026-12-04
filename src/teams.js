@@ -38,10 +38,10 @@ const multimediaRoleDetails = {
     "Operate the spotlight for worship, hosting, tithes, the Lord’s Supper, and the sermon.",
   ],
   "House Lights": [
-    "Set and adjust the room lighting for each part of the service.",
+    "Ask Rizze Panit to confirm the duties and schedule for House Lights.",
   ],
   "Online Audio Mixing": [
-    "Mix and monitor the audio for the online stream.",
+    "Ask Rizze Panit to confirm the duties and schedule for Online Audio Mixing.",
   ],
   "Setup and Pack-up": [
     "On Sundays, set up YouTube, the kiosk, café TV, respite media audio and video, and ambient music.",
@@ -60,20 +60,20 @@ const multimediaRoleDetails = {
     "Document Sunday services, Water Baptism, and Friendster events.",
   ],
   "PTZ Camera Operator": [
-    "Use the pan, tilt, and zoom controls to frame shots during the service.",
+    "Ask Rizze Panit to confirm the duties and schedule for PTZ Camera Operator.",
   ],
   "Social Media Content Creator": [
-    "Create posts and short clips for the church’s social channels.",
+    "Ask Rizze Panit to confirm the duties and schedule for Social Media Content Creator.",
   ],
 };
 
 export const teams = [
   {
     id: "worship", name: "Worship / Music", leaders: ["imee", "kryssel"],
-    roles: ["Bass", "Drums", "Keyboard", "Rhythm", "Lead", "Vocals"],
+    roles: ["Bass", "Drums", "Keyboard", "Rhythm", "Lead", "Vocals", "Lyricists"],
   },
   {
-    id: "facilities", name: "Facilities", leaders: ["mark"],
+    id: "facilities", name: "Facilities", leaders: ["mark", "rizze"],
     roles: ["CR Maintainers", "Trash Facilitators", "Chair Packers", "Mop Specialist"],
   },
   {
