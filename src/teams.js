@@ -10,8 +10,6 @@ export const leaders = {
   darling: { name: "Darling Martinez", initials: "DM", photo: "/assets/leaders/darling.webp" },
 };
 
-const pendingRole = "To be confirmed";
-
 const multimediaRoleDetails = {
   Camera: [
     "Film worship and the sermon.",
@@ -67,6 +65,90 @@ const multimediaRoleDetails = {
   ],
 };
 
+const programRoleDetails = {
+  "Program Coordinator": [
+    "Write the announcement script and update and finalize the program.",
+    "Coordinate the program with PA, Multimedia, Worship, and GR.",
+  ],
+  Timer: ["Monitor the time of each program segment."],
+  "Tithe Box Runner": [
+    "Assist in collecting and bringing the tithe box during the offering.",
+    "Handle the tithe box properly and safely.",
+  ],
+  Hosts: ["Welcome and engage the congregation."],
+  "Lounge / Pre-Service Facilitator": [
+    "Facilitate activities and interactions in the lounge before the service.",
+    "Help create a welcoming and engaging atmosphere while people wait.",
+  ],
+  "Exhorter Liaison": [
+    "Coordinate with the exhorter about their assigned part.",
+    "Share reminders, instructions, and program updates for smooth transitions.",
+  ],
+};
+
+const grRoleDetails = {
+  Elements: [
+    "Prepare the Lord’s Supper elements and tithes and offering envelopes.",
+    "Print, cut, fold, and distribute handouts.",
+  ],
+  Ushering: ["Ask R-Jay Dela Cruz to confirm the duties and schedule for Ushering."],
+  "Greeters (Stationary)": ["Ask R-Jay Dela Cruz to confirm the duties and station for Greeters."],
+  "Information Table": ["Ask R-Jay Dela Cruz to confirm the duties and schedule for the Information Table."],
+  "Parking Attendant / Security": ["Ask R-Jay Dela Cruz to confirm the duties and schedule for Parking Attendant / Security."],
+};
+
+// Youth assignments stay distinct from the Sunday ministry roles in saved sign-ups.
+const youthGroups = [
+  { name: "GR", code: "GR", roles: {
+    Ushers: ["Help attendees find seats and maintain order during the program."],
+    Greeters: ["Welcome youth and guests warmly."],
+    Elements: ["Prepare and distribute communion elements when needed."],
+    Registration: ["Record youth attendance and write name tags."],
+    "Guest Assistance": ["Assist first-time visitors and guide them throughout the event."],
+  } },
+  { name: "Program", code: "PR", roles: {
+    "Program Coordination": ["Oversee and coordinate the overall flow of Youth Night."],
+    "Program Checklist": ["Prepare and monitor the checklist of materials and activities."],
+    "Host Script": ["Prepare scripts and program guides for the hosts."],
+    "Handout Preparation": ["Create and prepare handouts for preaching and cell group discussions."],
+    "Speaker Coordination": ["Coordinate the topic, materials, and other needs with the speaker."],
+    Timer: ["Monitor the program schedule and allotted time."],
+    "Activity Preparation": ["Prepare games and other interactive activities."],
+    "Team Coordination": ["Communicate assignments and requirements with the other teams."],
+    "Checklist Overseer": ["Ask John Mark Galano or Darling Martinez to confirm the duties for Checklist Overseer."],
+  } },
+  { name: "Multimedia", code: "MM", roles: {
+    Camera: ["Film worship, hosting, announcements, and the sermon."],
+    Soundman: ["Handle sound for worship, service elements, and the sermon."],
+    "Stage Crew": ["Set the table, organize cables, and hand out microphones.", "Keep the stage clean and orderly."],
+    "ProPresenter Operator": ["Run Friday slides for worship, service elements, and the Word.", "Prepare the slides on Thursday for Youth Night."],
+    "Teleprompter Operator": ["Cue worship, hosting, tithes, the Lord’s Supper, and the Word on the teleprompter."],
+    Spotlight: ["Operate the spotlight for worship, hosting, tithes, the Lord’s Supper, and the Word."],
+    "House Lights": ["Ask John Mark Galano or Darling Martinez to confirm the duties for House Lights."],
+    "Video Editor": ["Edit sermon jams, Friendster Night highlights, Speaker’s Spices, and video ads."],
+    "ATEM Operator": ["Operate ATEM from First 5 through worship, announcements, service elements, and the sermon."],
+    "Documentation Team": ["Shoot videos and take photos for posting."],
+    "Social Media Content Creator": ["Create promotional content and engage youth online."],
+  } },
+  { name: "Food", code: "FD", roles: {
+    "Food Server": [], Dishwasher: [], Cook: [],
+  } },
+  { name: "Facilities", code: "FC", roles: {
+    "CR Cleaner": [], "Garbage Collector": [], "Chair Setup": [], "Chair Pack-up": [], "Floor Mopping": [],
+  } },
+  { name: "Worship", code: "WT", roles: {
+    Drummer: [], Singer: [], "Guitarist (Acoustic / Electric)": [], Keyboardist: [], Bassist: [], Dancer: [], "Drama Artist": [],
+  } },
+];
+const youthRoleGroups = youthGroups.map(({ name, code, roles }) => ({
+  name, code, roles: Object.keys(roles).map((role) => `${name} - ${role}`),
+}));
+const youthRoleDetails = Object.fromEntries(youthGroups.flatMap(({ name, roles }) =>
+  Object.entries(roles).map(([role, notes]) => [`${name} - ${role}`, notes.length ? notes : [
+    `Ask John Mark Galano or Darling Martinez to confirm the duties and schedule for ${role}.`,
+  ]]),
+));
+
 export const teams = [
   {
     id: "worship", name: "Worship / Music", leaders: ["imee", "kryssel"],
@@ -82,7 +164,7 @@ export const teams = [
   },
   {
     id: "program", name: "Program", leaders: ["reynald"],
-    roles: ["Program", pendingRole],
+    roles: Object.keys(programRoleDetails), roleDetails: programRoleDetails,
   },
   {
     id: "food-beverage", name: "Food and Beverage", leaders: ["kristine"],
@@ -94,10 +176,10 @@ export const teams = [
   },
   {
     id: "gr", name: "GR", leaders: ["rjay"],
-    roles: ["Parking", "Ushering", "Greeters", "Handouts", "Elements"],
+    roles: Object.keys(grRoleDetails), roleDetails: grRoleDetails,
   },
   {
     id: "youth", name: "Youth", leaders: ["jm", "darling"],
-    roles: [pendingRole],
+    roles: Object.keys(youthRoleDetails), roleDetails: youthRoleDetails, roleGroups: youthRoleGroups,
   },
 ];
