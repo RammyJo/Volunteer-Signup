@@ -74,8 +74,8 @@ function choiceOption(name, value, title, description) {
   return label;
 }
 
-function roleOption(team, role) {
-  const choice = choiceOption("subRole", role, role);
+function roleOption(team, role, title = role) {
+  const choice = choiceOption("subRole", role, title);
   const contacts = team.leaders.map((key) => leaders[key].name).join(" or ");
   const notes = team.roleDetails?.[role] ?? [
     role === "To be confirmed"
@@ -157,7 +157,13 @@ teamForm.addEventListener("submit", (event) => {
     selectedTeam = team;
     selectedRole = undefined;
     byId("role-ministry").textContent = team.name;
-    byId("role-grid").replaceChildren(...team.roles.map((role) => roleOption(team, role)));
+    const choices = team.roleGroups ? team.roleGroups.flatMap((group) => {
+      const heading = document.createElement("h2");
+      heading.className = "role-group-heading";
+      heading.textContent = group.name;
+      return [heading, ...group.roles.map((role) => roleOption(team, role, role.slice(group.name.length + 3)))];
+    }) : team.roles.map((role) => roleOption(team, role));
+    byId("role-grid").replaceChildren(...choices);
   }
   showScreen("role");
 });
