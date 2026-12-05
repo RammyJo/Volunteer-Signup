@@ -6,6 +6,7 @@ export const leaders = {
   reynald: { name: "Reynald Acosta", initials: "RA", photo: "/assets/leaders/reynald.webp" },
   kristine: { name: "Kristine Balcita", initials: "KB", photo: "/assets/leaders/kristine.webp" },
   rjay: { name: "R-Jay Dela Cruz", initials: "RD", photo: "/assets/leaders/rjay.webp" },
+  evette: { name: "Evette Radaza", initials: "ER", photo: "/assets/leaders/evette.jpg" },
   jm: { name: "John Mark Galano", initials: "JM", photo: "/assets/leaders/john-mark.webp" },
   darling: { name: "Darling Martinez", initials: "DM", photo: "/assets/leaders/darling.webp" },
 };
@@ -91,10 +92,10 @@ const grRoleDetails = {
     "Prepare the Lord’s Supper elements and tithes and offering envelopes.",
     "Print, cut, fold, and distribute handouts.",
   ],
-  Ushering: ["Ask R-Jay Dela Cruz to confirm the duties and schedule for Ushering."],
-  "Greeters (Stationary)": ["Ask R-Jay Dela Cruz to confirm the duties and station for Greeters."],
-  "Information Table": ["Ask R-Jay Dela Cruz to confirm the duties and schedule for the Information Table."],
-  "Parking Attendant / Security": ["Ask R-Jay Dela Cruz to confirm the duties and schedule for Parking Attendant / Security."],
+  Ushering: ["Ask R-Jay Dela Cruz or Evette Radaza to confirm the duties and schedule for Ushering."],
+  "Greeters (Stationary)": ["Ask R-Jay Dela Cruz or Evette Radaza to confirm the duties and station for Greeters."],
+  "Information Table": ["Ask R-Jay Dela Cruz or Evette Radaza to confirm the duties and schedule for the Information Table."],
+  "Parking Attendant / Security": ["Ask R-Jay Dela Cruz or Evette Radaza to confirm the duties and schedule for Parking Attendant / Security."],
 };
 
 // Youth assignments stay distinct from the Sunday ministry roles in saved sign-ups.
@@ -175,7 +176,7 @@ export const teams = [
     roles: ["Teacher", "Assistant Teacher", "Others"],
   },
   {
-    id: "gr", name: "GR", leaders: ["rjay"],
+    id: "gr", name: "GR", leaders: ["rjay", "evette"],
     roles: Object.keys(grRoleDetails), roleDetails: grRoleDetails,
   },
   {
