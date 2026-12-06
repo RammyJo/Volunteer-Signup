@@ -76,8 +76,8 @@ main { padding-bottom: 2rem; }
   .welcome #start { min-height: 4rem; font-size: clamp(1.3rem, 5svh, 1.85rem); }
 }
 .primary:hover:not(:disabled) { background: #27208f; }
-.primary, .secondary, .role-details-button { transition: transform .16s ease-out; }
-.primary:active:not(:disabled), .secondary:active:not(:disabled), .role-details-button:active { transform: scale(.96); }
+button { transition: transform .16s ease-out; }
+button:enabled:active { transform: scale(.97); }
 .secondary { background: #fff; border-color: var(--line); color: var(--blue); }
 .quiet { background: transparent; color: var(--blue); padding-inline: .5rem; }
 .secondary:hover:not(:disabled), .quiet:hover:not(:disabled) { background: var(--pale-blue); }
@@ -212,6 +212,6 @@ fieldset { padding: 0; border: 0; min-width: 0; margin: 1.6rem 0 0; }
   .screen.enter, .role-details[open], .progress li[aria-current]::before,
   .team-option input:checked, .thanks.enter .confirmation-mark,
   .thanks.enter .confirmation-mark span, .thanks.enter .reset-progress span { animation: none; }
-  .primary, .secondary, .role-details-button { transition: none; }
-  .primary:active:not(:disabled), .secondary:active:not(:disabled), .role-details-button:active { transform: none; }
+  button { transition: none; }
+  button:enabled:active { transform: none; }
 }
