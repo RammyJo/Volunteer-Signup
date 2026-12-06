@@ -47,7 +47,7 @@ main { padding-bottom: 2rem; }
   font-size: clamp(2.8rem, 7.4vw, 5.4rem);
   text-wrap: balance;
 }
-.welcome-logo { width: clamp(17.5rem, 65vw, 33rem); }
+.welcome-logo { width: clamp(16.5rem, 62vw, 31.5rem); }
 
 .primary, .secondary, .quiet {
   display: inline-flex;
@@ -71,7 +71,7 @@ main { padding-bottom: 2rem; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .welcome { gap: clamp(.8rem, 3.5svh, 1.4rem); padding-block: 1rem; }
-  .welcome-logo { width: min(26rem, 72svh); }
+  .welcome-logo { width: min(25rem, 69svh); }
   .welcome h1 { font-size: clamp(2.25rem, 10svh, 3.6rem); }
   .welcome #start { min-height: 4rem; font-size: clamp(1.3rem, 5svh, 1.85rem); }
 }
