@@ -157,7 +157,7 @@ export const teams = [
   },
   {
     id: "facilities", name: "Facilities", leaders: ["mark", "rizze"],
-    roles: ["CR Maintainers", "Trash Facilitators", "Chair Packers", "Mop Specialist"],
+    roles: ["CR Maintainers", "Trash Facilitators", "Chair Packers", "Mop Specialist", "Security Guard", "Custodian"],
   },
   {
     id: "multimedia", name: "Multimedia", leaders: ["rizze"],
