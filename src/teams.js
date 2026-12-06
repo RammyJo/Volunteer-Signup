@@ -89,13 +89,31 @@ const programRoleDetails = {
 
 const grRoleDetails = {
   Elements: [
-    "Prepare the Lord’s Supper elements and tithes and offering envelopes.",
-    "Print, cut, fold, and distribute handouts.",
+    "Lord’s Supper: Prepare the bread and juice and distribute them to the congregation. Collect and wash the cups, then pack and organize all materials used.",
+    "Tithes and Offerings (TO) Envelopes: Prepare the envelopes and distribute them by row or designated area.",
+    "Handouts: Prepare, print, cut, and fold handouts or other printed materials, then distribute them to the congregation.",
   ],
-  Ushering: ["Ask R-Jay Dela Cruz or Evette Radaza to confirm the duties and schedule for Ushering."],
-  "Greeters (Stationary)": ["Ask R-Jay Dela Cruz or Evette Radaza to confirm the duties and station for Greeters."],
-  "Information Table": ["Ask R-Jay Dela Cruz or Evette Radaza to confirm the duties and schedule for the Information Table."],
-  "Parking Attendant / Security": ["Ask R-Jay Dela Cruz or Evette Radaza to confirm the duties and schedule for Parking Attendant / Security."],
+  Ushering: [
+    "Welcome and guide people to their seats or designated areas.",
+    "Help keep seating organized.",
+    "Help manage the movement of people during services.",
+  ],
+  "Greeters (Stationary)": [
+    "Station yourselves at designated entrances or areas.",
+    "Welcome people with a warm and friendly greeting.",
+    "Make everyone feel welcomed and valued as they enter the church.",
+  ],
+  "Information Table": [
+    "Welcome and assist guests and VIPs.",
+    "Provide information and directions.",
+    "Help guests fill out the visitor information form or registration list.",
+  ],
+  "Parking Attendant / Security": [
+    "Guide vehicles to their designated parking spaces.",
+    "Keep parking organized and traffic flowing smoothly.",
+    "Assist with traffic management within the parking area.",
+    "Help ensure the safety and security of people and vehicles.",
+  ],
 };
 
 // Youth assignments stay distinct from the Sunday ministry roles in saved sign-ups.
