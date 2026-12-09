@@ -33,9 +33,21 @@ h1 { color: var(--blue); font-size: clamp(1.85rem, 5vw, 2.8rem); font-weight: 75
 .shell { width: min(52rem, 100% - clamp(2rem, 8vw, 5rem)); margin-inline: auto; }
 .masthead { display: flex; min-height: 5.25rem; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); }
 main { padding-bottom: 2rem; }
-.welcome { display: grid; min-height: calc(100svh - 2rem); align-content: center; justify-items: center; gap: 1.8rem; text-align: center; padding-block: 3rem; }
-.welcome h1 { font-size: clamp(2.35rem, 6vw, 3.7rem); }
-.welcome-logo { width: clamp(13rem, 46vw, 22rem); }
+.welcome {
+  display: grid;
+  min-height: calc(100svh - 2rem);
+  align-content: center;
+  justify-items: center;
+  gap: clamp(1.4rem, 3.2vw, 2.7rem);
+  text-align: center;
+  padding-block: clamp(1.75rem, 6svh, 4rem);
+}
+.welcome h1 {
+  max-width: 100%;
+  font-size: clamp(2.8rem, 7.4vw, 5.4rem);
+  text-wrap: balance;
+}
+.welcome-logo { width: clamp(6rem, 12vw, 8rem); margin-bottom: -.7rem; }
 
 .primary, .secondary, .quiet {
   display: inline-flex;
@@ -49,9 +61,23 @@ main { padding-bottom: 2rem; }
   text-align: center;
 }
 .primary { background: var(--blue); color: #fff; }
+.welcome #start {
+  width: min(100%, 29rem);
+  min-height: clamp(4.5rem, 9vw, 6.4rem);
+  padding: .8rem 1.1rem;
+  font-size: clamp(1.35rem, 3.4vw, 2.05rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .welcome { gap: clamp(.8rem, 3.5svh, 1.4rem); padding-block: 1rem; }
+  .welcome-logo { width: min(7rem, 27svh); margin-bottom: -.25rem; }
+  .welcome h1 { font-size: clamp(2.25rem, 10svh, 3.6rem); }
+  .welcome #start { min-height: 4rem; font-size: clamp(1.3rem, 5svh, 1.85rem); }
+}
 .primary:hover:not(:disabled) { background: #27208f; }
-.primary, .secondary, .role-details-button { transition: transform .16s ease-out; }
-.primary:active:not(:disabled), .secondary:active:not(:disabled), .role-details-button:active { transform: scale(.96); }
+button { transition: transform .16s ease-out; }
+button:enabled:active { transform: scale(.97); }
 .secondary { background: #fff; border-color: var(--line); color: var(--blue); }
 .quiet { background: transparent; color: var(--blue); padding-inline: .5rem; }
 .secondary:hover:not(:disabled), .quiet:hover:not(:disabled) { background: var(--pale-blue); }
@@ -94,6 +120,11 @@ fieldset { padding: 0; border: 0; min-width: 0; margin: 1.6rem 0 0; }
 }
 .role-group-heading { grid-column: 1 / -1; margin: .9rem 0 .15rem; color: var(--blue); font-size: 1.1rem; }
 .role-group-heading:first-child { margin-top: 0; }
+.ministry-roles { margin-top: 1.6rem; }
+.ministry-roles > legend { color: var(--blue); font-size: 1.35rem; font-weight: 750; margin-bottom: .8rem; }
+.team-summary { margin-top: 1.5rem; }
+.team-summary h2 { color: var(--blue); margin: 0 0 .4rem; font-size: 1.25rem; }
+.team-summary > p { line-height: 1.5; }
 .role-choice:has(input:checked) { border-color: var(--blue); background: var(--pale-blue); box-shadow: inset 0 0 0 1px var(--blue); }
 .role-choice .team-option { min-height: 4.15rem; height: 100%; border: 0; border-radius: .4rem 0 0 .4rem; }
 .role-choice .team-option:has(input:checked) { box-shadow: none; }
@@ -186,6 +217,6 @@ fieldset { padding: 0; border: 0; min-width: 0; margin: 1.6rem 0 0; }
   .screen.enter, .role-details[open], .progress li[aria-current]::before,
   .team-option input:checked, .thanks.enter .confirmation-mark,
   .thanks.enter .confirmation-mark span, .thanks.enter .reset-progress span { animation: none; }
-  .primary, .secondary, .role-details-button { transition: none; }
-  .primary:active:not(:disabled), .secondary:active:not(:disabled), .role-details-button:active { transform: none; }
+  button { transition: none; }
+  button:enabled:active { transform: none; }
 }

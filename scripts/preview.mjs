@@ -45,9 +45,21 @@ const env = {
   DB: {
     prepare(sql) {
       const command = local.prepare(sql);
-      return { bind: (...values) => ({ first: async () => command.get(Object.fromEntries(
-        values.map((value, index) => [String(index + 1), value]),
-      )) }) };
+      return { bind: (...values) => {
+        const args = Object.fromEntries(values.map((value, index) => [String(index + 1), value]));
+        return { first: async () => command.get(args), execute: () => command.all(args) };
+      } };
+    },
+    async batch(statements) {
+      local.exec("BEGIN");
+      try {
+        const result = statements.map((statement) => ({ results: statement.execute(), success: true }));
+        local.exec("COMMIT");
+        return result;
+      } catch (error) {
+        local.exec("ROLLBACK");
+        throw error;
+      }
     },
   },
   ASSETS: {

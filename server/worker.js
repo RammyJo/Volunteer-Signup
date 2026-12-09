@@ -3,7 +3,7 @@ import { validateDetails } from "../src/validation.js";
 
 const rolesByTeam = new Map(teams.map(({ id, roles }) => [id, roles]));
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const maxBodyBytes = 4096;
+const maxBodyBytes = 16384;
 
 function json(body, status, headers = {}) {
   return Response.json(body, {
@@ -56,6 +56,7 @@ async function submit(request, env, url) {
     return json({ error: "Invalid sign-up" }, 400);
   }
   const { details, errors } = validateDetails(application);
+  if (Array.isArray(application.selections)) return submitMultiple(application, details, errors, env);
   const { id, team, subRole } = application;
   if (Object.keys(errors).length || typeof id !== "string" || !uuid.test(id) ||
       !rolesByTeam.get(team)?.includes(subRole)) {
@@ -82,6 +83,53 @@ async function submit(request, env, url) {
     return json({ saved: true }, 201);
   } catch {
     console.error(JSON.stringify({ event: "signup_write_failed" }));
+    return json({ error: "Unable to save sign-up" }, 503);
+  }
+}
+
+async function submitMultiple(application, details, errors, env) {
+  const { id, selections } = application;
+  if (Object.keys(errors).length || typeof id !== "string" || !uuid.test(id) ||
+      selections.length < 1 || selections.length > teams.length) {
+    return json({ error: "Invalid sign-up" }, 400);
+  }
+  const selected = new Map();
+  for (const entry of selections) {
+    if (!entry || typeof entry !== "object" || selected.has(entry.team) ||
+        !Array.isArray(entry.roles) || !entry.roles.length ||
+        entry.roles.length > (rolesByTeam.get(entry.team)?.length ?? 0) ||
+        new Set(entry.roles).size !== entry.roles.length ||
+        entry.roles.some((role) => !rolesByTeam.get(entry.team)?.includes(role))) {
+      return json({ error: "Invalid roles" }, 400);
+    }
+    selected.set(entry.team, entry.roles);
+  }
+  const canonical = teams.filter(({ id: team }) => selected.has(team)).map(({ id: team, roles }) => ({
+    team, roles: roles.filter((role) => selected.get(team).includes(role)),
+  }));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify({ ...details, selections: canonical })));
+  const fingerprint = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  try {
+    // The root fingerprint makes retries immutable. A conflicting fingerprint
+    // violates NOT NULL, so D1 rolls back every ministry row in the same batch.
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO applications (id, fingerprint) VALUES (?1, ?2)
+        ON CONFLICT (id) DO UPDATE SET fingerprint =
+        CASE WHEN applications.fingerprint = excluded.fingerprint THEN applications.fingerprint ELSE NULL END`)
+        .bind(id, fingerprint),
+      ...canonical.map(({ team, roles }) => env.DB.prepare(
+        `INSERT INTO signups (id, full_name, age, cell_group_leader, phone, facebook, team, sub_role, sub_roles, application_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) ON CONFLICT (id) DO NOTHING`,
+      ).bind(`${id}:${team}`, details.fullName, details.age, details.cellGroupLeader,
+        details.phone, details.facebook, team, roles[0], JSON.stringify(roles), id)),
+    ]);
+    return json({ saved: true }, 201);
+  } catch {
+    try {
+      const existing = await env.DB.prepare("SELECT fingerprint FROM applications WHERE id = ?1").bind(id).first();
+      if (existing && existing.fingerprint !== fingerprint) return json({ error: "Sign-up ID already in use" }, 409);
+    } catch { /* The database failure is reported below without private details. */ }
+    console.error(JSON.stringify({ event: "multi_signup_write_failed" }));
     return json({ error: "Unable to save sign-up" }, 503);
   }
 }
@@ -138,14 +186,16 @@ async function sheetSignups(request, env, url) {
   try {
     const { results: rows } = await env.DB.prepare(
       `SELECT q.sequence, s.id, s.team, s.created_at, s.full_name, s.age,
-              s.cell_group_leader, s.phone, s.facebook, s.sub_role
+              s.cell_group_leader, s.phone, s.facebook, s.sub_role, s.sub_roles, s.application_id
        FROM signup_sheet_queue AS q
        JOIN signups AS s ON s.id = q.signup_id
        WHERE q.sequence > ?1
        ORDER BY q.sequence
        LIMIT 200`,
     ).bind(cursor).all();
-    return json({ rows }, 200);
+    return json({ rows: rows.map((row) => ({ ...row,
+      sub_roles: row.sub_roles ? JSON.parse(row.sub_roles) : (row.sub_role ? [row.sub_role] : []),
+    })) }, 200);
   } catch {
     console.error(JSON.stringify({ event: "sheet_export_failed" }));
     return json({ error: "Unable to read sign-ups" }, 503);
