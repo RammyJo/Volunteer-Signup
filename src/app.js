@@ -12,8 +12,8 @@ const roleDetails = byId("role-details");
 const saveError = byId("save-error");
 const restart = byId("restart");
 let current = "welcome";
-let selectedTeam;
-let selectedRole;
+let selectedTeams = [];
+const selectedRoles = new Map();
 let previousApplication;
 let isSaving = false;
 let resetTimer;
@@ -46,16 +46,14 @@ function resetKiosk() {
   detailsForm.reset();
   teamForm.reset();
   byId("role-grid").replaceChildren();
-  byId("role-ministry").textContent = "";
   for (const input of detailsForm.querySelectorAll("input")) input.setCustomValidity("");
-  byId("leader-grid").replaceChildren();
-  byId("chosen-team").textContent = "";
-  byId("chosen-role").textContent = "";
+  byId("contact-summary").replaceChildren();
   saveError.textContent = "";
   saveError.hidden = true;
   previousApplication = undefined;
-  selectedTeam = undefined;
-  selectedRole = undefined;
+  selectedTeams = [];
+  selectedRoles.clear();
+  for (const input of teamForm.querySelectorAll("input")) input.setCustomValidity("");
   showScreen("welcome");
 }
 
@@ -63,7 +61,7 @@ function choiceOption(name, value, title, description) {
   const label = document.createElement("label");
   label.className = "team-option";
   label.innerHTML = `<span><strong class="team-name"></strong><span class="team-leads"></span></span>
-    <input type="radio" required>`;
+    <input type="checkbox">`;
   label.querySelector(".team-name").textContent = title;
   const hint = label.querySelector(".team-leads");
   if (description) hint.textContent = description;
@@ -75,7 +73,8 @@ function choiceOption(name, value, title, description) {
 }
 
 function roleOption(team, role, title = role) {
-  const choice = choiceOption("subRole", role, title);
+  const choice = choiceOption(team.id, role, title);
+  choice.querySelector("input").checked = selectedRoles.get(team.id)?.includes(role) ?? false;
   const contacts = team.leaders.map((key) => leaders[key].name).join(" or ");
   const notes = team.roleDetails?.[role] ?? [
     role === "To be confirmed"
@@ -150,41 +149,76 @@ detailsForm.addEventListener("submit", (event) => {
 
 teamForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  const teamId = new FormData(teamForm).get("team");
-  const team = teams.find(({ id }) => id === teamId);
-  if (!team) return;
-  if (team !== selectedTeam) {
-    selectedTeam = team;
-    selectedRole = undefined;
-    byId("role-ministry").textContent = team.name;
+  const chosen = new FormData(teamForm).getAll("team");
+  const first = teamForm.querySelector("input");
+  first.setCustomValidity(chosen.length ? "" : "Choose at least one serve team.");
+  if (!teamForm.reportValidity()) return;
+  selectedTeams = teams.filter(({ id }) => chosen.includes(id));
+  byId("role-grid").replaceChildren(...selectedTeams.map((team) => {
+    const section = document.createElement("fieldset");
+    section.className = "ministry-roles";
+    const legend = document.createElement("legend");
+    legend.textContent = team.name;
+    const grid = document.createElement("div");
+    grid.className = "team-grid";
     const choices = team.roleGroups ? team.roleGroups.flatMap((group) => {
-      const heading = document.createElement("h2");
+      const heading = document.createElement("h3");
       heading.className = "role-group-heading";
       heading.textContent = group.name;
       return [heading, ...group.roles.map((role) => roleOption(team, role, role.slice(group.name.length + 3)))];
     }) : team.roles.map((role) => roleOption(team, role));
-    byId("role-grid").replaceChildren(...choices);
-  }
+    grid.append(...choices);
+    section.append(legend, grid);
+    return section;
+  }));
   showScreen("role");
+});
+
+teamForm.addEventListener("change", () => teamForm.querySelector("input").setCustomValidity(""));
+roleForm.addEventListener("change", () => {
+  const form = new FormData(roleForm);
+  for (const team of selectedTeams) selectedRoles.set(team.id, form.getAll(team.id));
+  for (const input of roleForm.querySelectorAll("input")) input.setCustomValidity("");
 });
 
 roleForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  const role = new FormData(roleForm).get("subRole");
-  if (!selectedTeam?.roles.includes(role)) return;
-  selectedRole = role;
-  byId("chosen-role").textContent = selectedRole;
-  byId("chosen-team").textContent = selectedTeam.name;
-  byId("leader-title").textContent = selectedTeam.leaders.length === 1 ? "lead" : "leads";
-  byId("leader-grid").replaceChildren(...selectedTeam.leaders.map(leaderCard));
+  const form = new FormData(roleForm);
+  for (const input of roleForm.querySelectorAll("input")) input.setCustomValidity("");
+  for (const team of selectedTeams) {
+    const roles = form.getAll(team.id);
+    if (!roles.length) {
+      roleForm.elements.namedItem(team.id)[0]?.setCustomValidity(`Choose at least one role for ${team.name}.`);
+      // A single-option team exposes an input instead of a RadioNodeList.
+      if (roleForm.elements.namedItem(team.id) instanceof HTMLInputElement) {
+        roleForm.elements.namedItem(team.id).setCustomValidity(`Choose at least one role for ${team.name}.`);
+      }
+      roleForm.reportValidity();
+      return;
+    }
+    selectedRoles.set(team.id, team.roles.filter((role) => roles.includes(role)));
+  }
+  byId("contact-summary").replaceChildren(...selectedTeams.map((team) => {
+    const section = document.createElement("section");
+    section.className = "team-summary";
+    const title = document.createElement("h2");
+    title.textContent = team.name;
+    const roles = document.createElement("p");
+    roles.textContent = selectedRoles.get(team.id).join(", ");
+    const cards = document.createElement("div");
+    cards.className = "leader-grid";
+    cards.append(...team.leaders.map(leaderCard));
+    section.append(title, roles, cards);
+    return section;
+  }));
   saveError.hidden = true;
   showScreen("contact");
 });
 
 submitButton.addEventListener("click", async () => {
-  if (isSaving || !selectedTeam || !selectedRole) return;
+  if (isSaving || !selectedTeams.length || selectedTeams.some(({ id }) => !selectedRoles.get(id)?.length)) return;
   const { details } = validateDetails(Object.fromEntries(new FormData(detailsForm)));
-  const application = { ...details, team: selectedTeam.id, subRole: selectedRole };
+  const application = { ...details, selections: selectedTeams.map(({ id }) => ({ team: id, roles: selectedRoles.get(id) })) };
   const fingerprint = JSON.stringify(application);
   if (previousApplication?.fingerprint !== fingerprint) {
     previousApplication = { fingerprint, id: crypto.randomUUID() };

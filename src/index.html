@@ -29,8 +29,8 @@
         <div id="progress" class="progress" aria-label="Sign-up progress" hidden>
           <ol>
             <li data-step="details">Your details</li>
-            <li data-step="team">Ministry</li>
-            <li data-step="role">Sub-role</li>
+            <li data-step="team">Serve teams</li>
+            <li data-step="role">Roles</li>
             <li data-step="contact">Next steps</li>
           </ol>
         </div>
@@ -66,7 +66,8 @@
 
         <section id="team" class="screen work-panel" aria-labelledby="team-title" hidden>
           <div class="panel-header">
-            <h1 id="team-title" tabindex="-1">Choose a ministry</h1>
+            <h1 id="team-title" tabindex="-1">Choose serve teams</h1>
+            <p>You can choose more than one.</p>
           </div>
           <form id="team-form">
             <fieldset>
@@ -82,14 +83,11 @@
 
         <section id="role" class="screen work-panel" aria-labelledby="role-title" hidden>
           <div class="panel-header">
-            <h1 id="role-title" tabindex="-1">Choose a sub-role</h1>
-            <p id="role-ministry"></p>
+            <h1 id="role-title" tabindex="-1">Choose your roles</h1>
+            <p id="role-ministry">Choose one or more roles for each team.</p>
           </div>
           <form id="role-form">
-            <fieldset>
-              <legend class="sr-only">Available sub-roles</legend>
-              <div class="team-grid" id="role-grid"></div>
-            </fieldset>
+            <div id="role-grid"></div>
             <div class="actions">
               <button class="secondary" type="button" data-back="team">Back</button>
               <button class="primary" type="submit">Continue</button>
@@ -100,10 +98,9 @@
         <section id="contact" class="screen work-panel" aria-labelledby="contact-title" hidden>
           <div class="panel-header">
             <h1 id="contact-title" tabindex="-1">Next steps</h1>
-            <p>Selected sub-role <strong id="chosen-role"></strong></p>
-            <p>Speak with your <strong id="chosen-team"></strong> <span id="leader-title">lead</span>.</p>
+            <p>Speak with your team heads, or wait for our confirmation.</p>
           </div>
-          <div class="leader-grid" id="leader-grid"></div>
+          <div id="contact-summary"></div>
           <p class="follow-up">Or we’ll contact you by phone or Facebook to confirm.</p>
           <p id="save-error" class="error" role="alert" hidden></p>
           <div class="sign-up-actions">

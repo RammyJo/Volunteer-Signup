@@ -5,6 +5,7 @@ export const leaders = {
   rizze: { name: "Rizze Panit", initials: "RP", photo: "/assets/leaders/rizze.webp" },
   reynald: { name: "Reynald Acosta", initials: "RA", photo: "/assets/leaders/reynald.webp" },
   kristine: { name: "Kristine Balcita", initials: "KB", photo: "/assets/leaders/kristine.webp" },
+  janine: { name: "Janine Munar", initials: "JM", photo: "/assets/leaders/janine.webp" },
   rjay: { name: "R-Jay Dela Cruz", initials: "RD", photo: "/assets/leaders/rjay.webp" },
   evette: { name: "Evette Radaza", initials: "ER", photo: "/assets/leaders/evette.jpg" },
   jm: { name: "John Mark Galano", initials: "JM", photo: "/assets/leaders/john-mark.webp" },
@@ -186,11 +187,11 @@ export const teams = [
     roles: Object.keys(programRoleDetails), roleDetails: programRoleDetails,
   },
   {
-    id: "food-beverage", name: "Food and Beverage", leaders: ["kristine"],
+    id: "food-beverage", name: "Hospitality", leaders: ["kristine"],
     roles: ["Cook", "Dishwasher", "Food Prep"],
   },
   {
-    id: "kids", name: "Kids", leaders: ["kristine"],
+    id: "kids", name: "Kids", leaders: ["janine"],
     roles: ["Teacher", "Assistant Teacher", "Others"],
   },
   {

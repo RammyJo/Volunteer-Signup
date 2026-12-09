@@ -5,48 +5,21 @@ const MINISTRIES = {
   "facilities": "Facilities",
   "multimedia": "Multimedia",
   "program": "Program",
-  "food-beverage": "Food and Beverage",
+  "food-beverage": "Hospitality",
   "kids": "Kids",
   "gr": "GR",
   "youth": "Youth",
 };
 const HEADERS = [
   "Submitted (Manila time)", "Full name", "Age", "Cell group leader",
-  "Mobile number", "Facebook account", "Sub-role", "Application ID",
+  "Mobile number", "Facebook account", "Roles", "Application ID", "Contacted", "Remarks",
 ];
 const TOKEN_PROPERTY = "VOLUNTEER_EXPORT_TOKEN";
 const CURSOR_PROPERTY = "VOLUNTEER_EXPORT_CURSOR";
 
 function prepareVolunteerSheet() {
   withVolunteerLock_(() => {
-    const book = SpreadsheetApp.getActiveSpreadsheet();
-    const ministries = Object.values(MINISTRIES).map((name) => {
-      const sheet = book.getSheetByName(name);
-      if (!sheet) throw Error("Missing ministry tab: " + name);
-      const headers = sheet.getRange(1, 1, 1, HEADERS.length).getDisplayValues()[0];
-      const oldLayout = headers[0] === "Ministry" && headers[1] === "Sign-ups" &&
-        headers.slice(2).every((value) => value === "");
-      const previousRoster = headers.slice(0, 6).join() === HEADERS.slice(0, 6).join() &&
-        ((headers[6] === "Application ID" && headers[7] === "") ||
-         (headers[6] === "" && headers[7] === "Application ID"));
-      if (!oldLayout && !previousRoster && headers.join() !== HEADERS.join() && sheet.getLastRow() > 0) {
-        throw Error("Unexpected headers in ministry tab: " + name);
-      }
-      return { sheet, oldLayout, previousRoster };
-    });
-
-    for (const { sheet, oldLayout, previousRoster } of ministries) {
-      if (oldLayout && sheet.getRange("B2").getFormula().includes("Overview!")) {
-        sheet.getRange("A2:B2").clearContent();
-      }
-      if (previousRoster) ensureRoleColumn_(sheet);
-      sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS])
-        .setFontWeight("bold").setFontColor("#100775").setBackground("#f3f2fb");
-      [180, 200, 65, 200, 155, 245, 180].forEach((width, index) => sheet.setColumnWidth(index + 1, width));
-      sheet.setFrozenRows(1);
-      sheet.showColumns(7);
-      sheet.hideColumns(8);
-    }
+    upgradeWorkbook_();
 
     const props = PropertiesService.getScriptProperties();
     let token = props.getProperty(TOKEN_PROPERTY);
@@ -61,21 +34,49 @@ function prepareVolunteerSheet() {
 }
 
 function startVolunteerSync() {
+  upgradeVolunteerTracking();
   syncVolunteerSignups();
   withVolunteerLock_(() => {
-    const book = SpreadsheetApp.getActiveSpreadsheet();
-    const overview = book.getSheetByName("Overview");
-    const tabs = Object.values(MINISTRIES);
-    for (const tab of tabs) ensureRoleColumn_(book.getSheetByName(tab));
-    const formulas = tabs.map((tab) => ["=COUNTA('" + tab + "'!H2:H)"]);
-    formulas.push(["=SUM(B2:B9)"]);
-    overview.getRange("B2:B10").setFormulas(formulas);
-    const oldImport = overview.getRange("D1");
-    if (oldImport.getFormula().startsWith("=IMPORTDATA(")) oldImport.clearContent();
     if (!ScriptApp.getProjectTriggers().some((trigger) => trigger.getHandlerFunction() === "syncVolunteerSignups")) {
       ScriptApp.newTrigger("syncVolunteerSignups").timeBased().everyMinutes(1).create();
     }
   });
+}
+
+function upgradeVolunteerTracking() {
+  withVolunteerLock_(() => upgradeWorkbook_());
+}
+
+function upgradeWorkbook_() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  const oldHospitality = book.getSheetByName("Food and Beverage");
+  const hospitality = book.getSheetByName("Hospitality");
+  if (oldHospitality && hospitality) throw Error("Both Hospitality and Food and Beverage tabs exist. Review before renaming.");
+  if (oldHospitality) oldHospitality.setName("Hospitality");
+  const tabs = Object.values(MINISTRIES);
+  for (const name of tabs) ensureTrackingColumns_(book.getSheetByName(name));
+  const overview = book.getSheetByName("Overview");
+  const oldImport = overview.getRange("D1");
+  if (oldImport.getFormula().startsWith("=IMPORTDATA(")) oldImport.clearContent();
+  const headings = overview.getRange("C1:D1").getDisplayValues()[0];
+  if ((headings[0] && headings[0] !== "Contacted") || (headings[1] && headings[1] !== "Not contacted")) {
+    throw Error("Overview columns C:D already contain other information.");
+  }
+  overview.getRange("A2:A9").setValues(tabs.map((name) => [name]));
+  overview.getRange("A10").setValue("Total team applications");
+  overview.getRange("C1:D1").setValues([["Contacted", "Not contacted"]])
+    .setFontWeight("bold").setFontColor("#100775").setBackground("#f3f2fb");
+  overview.getRange("B2:D10").setFormulas([
+    ...tabs.map((tab, index) => [
+      "=COUNTA('" + tab + "'!B2:B)",
+      "=COUNTIFS('" + tab + "'!B2:B,\"<>\",'" + tab + "'!I2:I,\"Contacted\")",
+      "=B" + (index + 2) + "-C" + (index + 2),
+    ]),
+    ["=SUM(B2:B9)", "=SUM(C2:C9)", "=SUM(D2:D9)"],
+  ]);
+  overview.setColumnWidth(1, 230);
+  overview.setColumnWidth(3, 130);
+  overview.setColumnWidth(4, 140);
 }
 
 function syncVolunteerSignups() {
@@ -116,24 +117,62 @@ function syncVolunteerSignups() {
 function ensureRoleColumn_(sheet) {
   if (!sheet) throw Error("A ministry tab is missing.");
   const [role, id] = sheet.getRange("G1:H1").getDisplayValues()[0];
-  if (role === "Sub-role" && id === "Application ID") return;
+  if ((role === "Sub-role" || role === "Roles") && id === "Application ID") {
+    if (role !== "Roles") sheet.getRange("G1").setValue("Roles");
+    return;
+  }
   if (role === "Application ID" && id === "") sheet.insertColumnBefore(7);
   else if (role !== "" || id !== "Application ID") throw Error("Unexpected headers in " + sheet.getName());
   sheet.setColumnWidth(7, 180);
   sheet.showColumns(7);
   sheet.hideColumns(8);
-  sheet.getRange("G1").setValue("Sub-role")
+  sheet.getRange("G1").setValue("Roles")
     .setFontWeight("bold").setFontColor("#100775").setBackground("#f3f2fb");
 }
 
-function appendNewApplications_(sheet, applications) {
+function contactRule_() {
+  return SpreadsheetApp.newDataValidation().requireValueInList(["Not contacted", "Contacted"], true)
+    .setAllowInvalid(false).build();
+}
+
+function ensureTrackingColumns_(sheet) {
   ensureRoleColumn_(sheet);
+  if (sheet.getMaxColumns() < 10) sheet.insertColumnsAfter(sheet.getMaxColumns(), 10 - sheet.getMaxColumns());
+  const headers = sheet.getRange("I1:J1").getDisplayValues()[0];
+  if ((headers[0] && headers[0] !== "Contacted") || (headers[1] && headers[1] !== "Remarks")) {
+    throw Error("Follow-up columns already contain other information in " + sheet.getName());
+  }
+  sheet.getRange("I1:J1").setValues([["Contacted", "Remarks"]])
+    .setFontFamily("Arial").setFontSize(10).setFontWeight("bold")
+    .setFontColor("#100775").setBackground("#f3f2fb");
+  sheet.setColumnWidth(7, 280);
+  sheet.setColumnWidth(9, 150);
+  sheet.setColumnWidth(10, 320);
+  sheet.showColumns(7);
+  sheet.hideColumns(8);
+  sheet.showColumns(9, 2);
+  if (!headers[0]) sheet.getRange(2, 9, sheet.getMaxRows() - 1, 1).setDataValidation(contactRule_());
+  const last = sheet.getLastRow();
+  if (last > 1) {
+    const states = sheet.getRange(2, 2, last - 1, 8).getDisplayValues();
+    states.forEach((row, index) => {
+      if (row[0] && !row[7]) sheet.getRange(index + 2, 9).setValue("Not contacted");
+    });
+    sheet.getRange(2, 7, last - 1, 1).setWrap(true);
+    sheet.getRange(2, 10, last - 1, 1).setWrap(true);
+  }
+}
+
+function appendNewApplications_(sheet, applications) {
+  ensureTrackingColumns_(sheet);
   const last = sheet.getLastRow();
   const existing = new Set(last > 1 ? sheet.getRange(2, 8, last - 1, 1).getDisplayValues().flat() : []);
   const values = applications.filter((row) => !existing.has(row.id)).map((row) => [
     Utilities.formatDate(new Date(row.created_at), "Asia/Manila", "yyyy-MM-dd HH:mm:ss"),
     sheetText_(row.full_name), row.age, sheetText_(row.cell_group_leader),
-    sheetText_(row.phone), sheetText_(row.facebook), sheetText_(row.sub_role ?? ""), row.id,
+    sheetText_(row.phone), sheetText_(row.facebook),
+    sheetText_((Array.isArray(row.sub_roles) ? row.sub_roles : [row.sub_role ?? ""]).join("\n")), row.id,
+    "Not contacted", "",
   ]);
   if (!values.length) return;
 
@@ -142,6 +181,21 @@ function appendNewApplications_(sheet, applications) {
   sheet.getRange(last + 1, 1, values.length, 2).setNumberFormat("@");
   sheet.getRange(last + 1, 4, values.length, 5).setNumberFormat("@");
   sheet.getRange(last + 1, 1, values.length, HEADERS.length).setValues(values);
+  sheet.getRange(last + 1, 9, values.length, 1).setDataValidation(contactRule_());
+  sheet.getRange(last + 1, 7, values.length, 1).setWrap(true);
+  sheet.getRange(last + 1, 10, values.length, 1).setWrap(true);
+}
+
+function verifyVolunteerTracking() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  console.info(JSON.stringify(Object.values(MINISTRIES).map((name) => {
+    const sheet = book.getSheetByName(name);
+    const last = sheet.getLastRow();
+    const rows = last > 1 ? sheet.getRange(2, 2, last - 1, 8).getDisplayValues() : [];
+    return { ministry: name, applications: rows.filter((row) => row[0]).length,
+      contacted: rows.filter((row) => row[0] && row[7] === "Contacted").length,
+      missingStatus: rows.filter((row) => row[0] && !row[7]).length };
+  })));
 }
 
 function sheetText_(value) {
