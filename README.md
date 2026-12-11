@@ -2,6 +2,10 @@
 
 A shared tablet and laptop kiosk for church volunteer sign-ups. Attenders enter their full name, age, cell group leader, mobile number, and Facebook account, then choose one or more serve teams and one or more roles in each team. The kiosk shows the selected roles and each team's heads. Once Cloudflare D1 saves every selection, the kiosk clears the form, shows a thank-you screen, and returns to the welcome screen after three seconds.
 
+## Android touchscreen TV
+
+Open `https://church-volunteer-signup.pages.dev/?tv=1` in the TV's updated Android browser. TV mode uses larger controls and a built-in touch keyboard, so a physical keyboard is optional. Tap **Full screen** to hide browser controls where supported. Wake lock is requested while TV mode is active; configure the TV's own sleep timer if its browser does not support wake lock. TV mode can also be enabled or disabled on the welcome screen. The mode remains in the URL across kiosk resets; applicant information is never saved in browser storage. Internet is required to save applications. This is a browser kiosk, not an Android APK, and actual hardware must be checked on the target TV.
+
 ## Run locally
 
 Use Node.js 24 or later. There are no package dependencies.

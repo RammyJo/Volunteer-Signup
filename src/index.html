@@ -11,6 +11,10 @@
   </head>
   <body>
     <div class="shell">
+      <div class="tv-controls" id="tv-controls" hidden>
+        <button class="secondary" id="fullscreen" type="button">Full screen</button>
+        <span id="tv-status" role="status"></span>
+      </div>
       <header class="masthead" id="masthead" hidden>
         <img src="/assets/champions-logo.webp" alt="Champions Community" width="128" height="47">
         <button class="quiet" id="restart" type="button" hidden>Start over</button>
@@ -24,6 +28,7 @@
           <img class="welcome-logo" src="/assets/champions-logo.webp" alt="Champions Community" width="1024" height="379" fetchpriority="high">
           <h1 id="welcome-title" tabindex="-1">Volunteer sign-up</h1>
           <button class="primary" id="start" type="button">Proceed to volunteer</button>
+          <button class="secondary" id="tv-mode" type="button" aria-pressed="false">TV mode</button>
         </section>
 
         <div id="progress" class="progress" aria-label="Sign-up progress" hidden>
@@ -125,5 +130,9 @@
       </main>
 
     </div>
+    <section class="touch-keyboard" id="touch-keyboard" aria-label="Touch keyboard" hidden>
+      <div class="keyboard-heading"><strong id="keyboard-label"></strong><button class="secondary" id="keyboard-done" type="button">Done</button></div>
+      <div id="keyboard-keys"></div>
+    </section>
   </body>
 </html>

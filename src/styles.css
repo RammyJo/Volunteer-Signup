@@ -21,6 +21,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; overflow-x: clip; }
+body { overflow-x: hidden; }
 button, input { font: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: wait; opacity: .64; }
@@ -35,6 +36,7 @@ h1 { color: var(--blue); font-size: clamp(1.85rem, 5vw, 2.8rem); font-weight: 75
 main { padding-bottom: 2rem; }
 .welcome {
   display: grid;
+  min-height: calc(100vh - 2rem);
   min-height: calc(100svh - 2rem);
   align-content: center;
   justify-items: center;
@@ -172,6 +174,7 @@ fieldset { padding: 0; border: 0; min-width: 0; margin: 1.6rem 0 0; }
 .error, .notice { color: #8c0814; background: #fff2f3; border-radius: .45rem; padding: .75rem; margin: .8rem 0; }
 
 .thanks { display: grid; align-content: center; justify-items: center; gap: 1.25rem; min-height: 62svh; text-align: center; }
+.thanks { min-height: 62vh; }
 .thanks h1 { max-width: 19ch; }
 .confirmation-mark {
   display: grid;
@@ -207,6 +210,42 @@ fieldset { padding: 0; border: 0; min-width: 0; margin: 1.6rem 0 0; }
 }
 @keyframes countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+
+.tv-controls { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; padding-block: .6rem; }
+.tv-controls span { color: var(--muted); font-size: .85rem; }
+.tv-mode { font-size: clamp(18px, 1.35vw, 28px); }
+.tv-mode .shell { width: min(90rem, calc(100% - 3rem)); }
+.tv-mode .welcome { min-height: calc(100vh - 7rem); }
+.tv-mode .welcome-logo { width: clamp(8rem, 12vw, 12rem); }
+.tv-mode .welcome h1 { font-size: clamp(2.8rem, 5.5vw, 5rem); }
+.tv-mode button, .tv-mode .field input { min-height: 3.5rem; }
+.tv-mode .team-option, .tv-mode .role-choice .team-option { min-height: 4.5rem; touch-action: manipulation; }
+.tv-mode .team-option input { width: 1.5rem; height: 1.5rem; }
+.tv-mode .role-details-button { min-width: 4rem; min-height: 3.5rem; }
+.tv-mode .actions .primary, .tv-mode .actions .secondary { min-width: 9rem; }
+.tv-mode .role-details { width: min(90%, 42rem); }
+.tv-mode .leader-avatar { width: 4rem; height: 4rem; }
+.tv-mode .progress { margin-block: 1rem 1.5rem; }
+.touch-keyboard { position: fixed; z-index: 20; bottom: 0; left: 0; width: 100%; padding: .45rem max(.6rem, env(safe-area-inset-right)); background: #f3f2fb; border-top: 2px solid var(--blue); box-shadow: 0 -5px 20px #17163220; }
+.keyboard-heading { display: flex; justify-content: space-between; align-items: center; max-width: 65rem; margin: 0 auto .35rem; }
+.tv-mode .keyboard-heading button { min-height: 2.4rem; padding-block: .3rem; }
+.keyboard-row { display: flex; justify-content: center; gap: .3rem; max-width: 65rem; margin: .3rem auto; }
+.keyboard-row button { flex: 1; max-width: 5.6rem; min-width: 0; border: 1px solid #b9bacb; border-radius: .3rem; color: var(--blue); background: #fff; padding: .3rem; font-weight: 650; }
+.tv-mode .keyboard-row button { min-height: 2.5rem; }
+.keyboard-actions button { max-width: none; }
+.keyboard-actions button[aria-pressed="true"] { color: #fff; background: var(--blue); }
+.keyboard-open { padding-bottom: 28rem; }
+.keyboard-open #details .actions { margin-bottom: 2rem; }
+@media (min-width: 1500px) {
+  .tv-mode #team-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tv-mode .team-summary { display: inline-block; vertical-align: top; width: 50%; padding-right: 1rem; }
+}
+@media (max-height: 700px) {
+  .tv-mode { font-size: 18px; }
+  .tv-mode .tv-controls { padding-block: .3rem; }
+  .tv-mode .keyboard-row button { min-height: 2.2rem; }
+  .tv-mode .keyboard-heading button { min-height: 2rem; }
+}
 
 @media (max-width: 510px) {
   .masthead { min-height: 4.4rem; }

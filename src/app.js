@@ -1,5 +1,8 @@
 import { leaders, teams } from "./teams.js";
 import { validateDetails } from "./validation.js";
+import { setupTV } from "./tv.js";
+
+setupTV();
 
 const byId = (id) => document.getElementById(id);
 const screenIds = ["welcome", "details", "team", "role", "contact", "thanks"];
@@ -37,7 +40,7 @@ function showScreen(name) {
   current = name;
   next.classList.add("enter");
   next.querySelector("h1").focus({ preventScroll: true });
-  window.scrollTo({ top: 0, behavior: "instant" });
+  window.scrollTo({ top: 0, behavior: "auto" });
 }
 
 function resetKiosk() {
@@ -221,19 +224,25 @@ submitButton.addEventListener("click", async () => {
   const application = { ...details, selections: selectedTeams.map(({ id }) => ({ team: id, roles: selectedRoles.get(id) })) };
   const fingerprint = JSON.stringify(application);
   if (previousApplication?.fingerprint !== fingerprint) {
-    previousApplication = { fingerprint, id: crypto.randomUUID() };
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    previousApplication = { fingerprint, id: `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}` };
   }
   isSaving = true;
   submitButton.disabled = byId("contact-back").disabled = restart.disabled = true;
   submitButton.textContent = "Saving…";
   saveError.hidden = true;
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12_000);
   try {
     const response = await fetch("/api/signups", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...application, id: previousApplication.id }),
-      signal: AbortSignal.timeout(12_000),
+      signal: controller.signal,
     });
     if (!response.ok) throw new Error("Save failed");
     const result = await response.json();
@@ -248,6 +257,7 @@ submitButton.addEventListener("click", async () => {
     saveError.textContent = "We couldn’t confirm that your sign-up was saved. Please try again.";
     saveError.hidden = false;
   } finally {
+    clearTimeout(timeout);
     isSaving = false;
     submitButton.disabled = byId("contact-back").disabled = restart.disabled = false;
     submitButton.textContent = "SIGN UP";
