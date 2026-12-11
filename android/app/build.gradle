@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+// This app uses only Java and Android framework APIs.
+configurations.matching { it.name in ['releaseRuntimeClasspath', 'debugRuntimeClasspath'] }
+    .configureEach { exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib' }
+android {
+    namespace 'ph.championscommunity.serve'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'ph.championscommunity.serve'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        release {
+            def key = rootProject.file('../.local/android-signing/champions-serve.jks')
+            def passwordFile = rootProject.file('../.local/android-signing/password.txt')
+            if (key.exists() && passwordFile.exists()) {
+                storeFile key
+                storePassword passwordFile.text.trim()
+                keyAlias 'champions-serve'
+                keyPassword passwordFile.text.trim()
+            }
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

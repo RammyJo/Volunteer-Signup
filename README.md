@@ -4,6 +4,8 @@ A shared tablet and laptop kiosk for church volunteer sign-ups. Attenders enter 
 
 ## Android touchscreen TV
 
+An installable **Champions Serve** APK and installation instructions are available in [releases/android](releases/android/). Its Android source is in [android](android/). The native app opens the same live TV kiosk, supports Android TV and regular Android launchers, and keeps the display awake while open.
+
 Open `https://church-volunteer-signup.pages.dev/?tv=1` in the TV's updated Android browser. TV mode uses larger controls and a built-in touch keyboard, so a physical keyboard is optional. Tap **Full screen** to hide browser controls where supported. Wake lock is requested while TV mode is active; configure the TV's own sleep timer if its browser does not support wake lock. TV mode can also be enabled or disabled on the welcome screen. The mode remains in the URL across kiosk resets; applicant information is never saved in browser storage. Internet is required to save applications. This is a browser kiosk, not an Android APK, and actual hardware must be checked on the target TV.
 
 ## Run locally
